@@ -25,7 +25,7 @@ Standalone animated prototypes in `design/antojo-motion/`. Production site (`src
 - [x] T12 Home on the real Astro page with catalogue, banners and FAQs from the panel (L9), branch `feat/antojo-home`
 - [x] T13 `/negocios` in the same style (L10)
 - [x] T14 Unit and e2e tests brought up to date
-- [ ] T15 Publish: only after the user approves the before/after
+- [x] T15 Publish: approved ("dale 10/10 me encanto"), PR #32 merged as 9e7ebe6, checked on elhornodelpinguino.com on 2026-12-25
 
 ## Resume
 Branch `feat/antojo-home`, uncommitted. Home: `SceneLayout` + `src/styles/home.css` + `src/scripts/home.js` (films in `public/home/films/*.v1.bin`, played by `scroll-film.js`). `/negocios`: `negocios.css` + `negocios.js` (one donut, 12, 48 on a canvas; donuts from `3d/donas.py` + `tools/donas.py`). `BaseLayout`, `global.css`, `SiteHeader` and `Contact` now serve only the 404 page, which keeps the old look.
