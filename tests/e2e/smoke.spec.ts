@@ -6,6 +6,9 @@ test.describe("Smoke tests", () => {
   test("FAQ renders every question with a non-empty answer", async ({ page }) => {
     await page.goto("/");
     const items = page.locator("[data-faq-root] .faq-item");
+    // Questions come up as their section scrolls into view.
+    await page.waitForTimeout(600);
+    await page.locator("#preguntas").evaluate((el) => el.scrollIntoView());
     await expect(items.first()).toBeVisible();
     const count = await items.count();
     for (let i = 0; i < count; i++) {
@@ -25,18 +28,34 @@ test.describe("Smoke tests", () => {
 
   test("product section is visible", async ({ page }) => {
     await page.goto("/");
-    const productCards = page.locator("article");
+    await page.waitForTimeout(600);
+    await page.locator("#catalogo").evaluate((el) => el.scrollIntoView());
+    const productCards = page.locator("#catalogo .product");
     const emptyState = page.getByText("Estamos horneando el catálogo");
     await expect(productCards.first().or(emptyState.first())).toBeVisible({ timeout: 10000 });
   });
 
   test("WhatsApp CTA link is valid", async ({ page }) => {
     await page.goto("/");
-    const waLink = page.locator('a[href*="wa.me"]').first();
+    const waLink = page.locator('#oreo a[href*="wa.me"]');
     await expect(waLink).toBeVisible();
     const href = await waLink.getAttribute("href");
     expect(href).toMatch(/^https:\/\/wa\.me\//);
   });
+
+  for (const path of ["/", "/negocios/"]) {
+    test(`every WhatsApp link on ${path} has a number, a message and an analytics context`, async ({ page }) => {
+      await page.goto(path);
+      const links = await page.locator('a[href*="wa.me"]').evaluateAll((els) =>
+        els.map((el) => ({ href: el.getAttribute("href")!, context: el.getAttribute("data-whatsapp-context") })),
+      );
+      expect(links.length).toBeGreaterThanOrEqual(5);
+      for (const { href, context } of links) {
+        expect(href).toMatch(/^https:\/\/wa\.me\/\d{8,15}\?text=.+/);
+        expect(["consumer", "business-intro", "business-closing"], href).toContain(context);
+      }
+    });
+  }
 
   test("/sitemap-index.xml is reachable", async ({ request }) => {
     const response = await request.get("/sitemap-index.xml");

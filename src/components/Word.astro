@@ -1,0 +1,12 @@
+---
+interface Props {
+  text: string;
+  /** Advance width of the word in Bagel Fat One, in em: it sizes the word to the viewport. */
+  em: number;
+  /** Height of the tallest glyph, in em: 1 when a capital carries an accent. */
+  top?: number;
+  class: string;
+}
+const { text, em, top = 0.72, class: name } = Astro.props;
+---
+<span class={`word ${name}`} aria-hidden="true" data-em={em} data-top={top} style={`--em:${em}`}><span class="fit">{[...text].map((letter) => <i class:list={[letter === " " && "gap"]}>{letter}</i>)}</span></span>

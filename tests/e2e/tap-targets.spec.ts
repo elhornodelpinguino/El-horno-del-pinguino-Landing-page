@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-// WCAG 2.1 SC 2.5.8 Target Size (Minimum), AA: 24x24 CSS px. The mobile nav
-// already clears the stricter 44px recommendation; the desktop pill did not —
-// its links measured 20px tall and it is shown from the `sm` breakpoint up,
-// which includes touch tablets, not just mice.
+// WCAG 2.1 SC 2.5.8 Target Size (Minimum), AA: 24x24 CSS px. Phones are held to
+// the stricter 44px recommendation (last test of this file).
 const AA_MINIMUM = 24;
+const PHONE_MINIMUM = 44;
 
-/** Viewports where the desktop nav pill is the visible navigation. */
+/** Viewports that show the wide navigation, touch tablets included. */
 const WIDE_VIEWPORTS = [
   { name: "tablet", width: 820, height: 1180 },
   { name: "desktop", width: 1280, height: 800 },
@@ -59,3 +58,26 @@ test("contact links meet the minimum target size", async ({ page }) => {
 
   expect(undersized).toEqual([]);
 });
+
+for (const path of ["/", "/negocios/"]) {
+  test(`every standalone action is at least 44px tall on a phone on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: "reduce" }); // everything on screen, nothing mid-reveal
+    await page.goto(path);
+
+    // The order selects sit inside a sentence, which SC 2.5.8 exempts.
+    const targets = page.locator(
+      ".nav-real nav a:visible, .cta:visible, .block, .order-one, .faq-summary, .quote, .end a",
+    );
+    const undersized = await targets.evaluateAll(
+      (els, minimum) =>
+        els
+          .map((el) => ({ label: el.textContent!.trim().slice(0, 40), box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.height < minimum || box.width < minimum)
+          .map(({ label, box }) => `${label} (${box.width.toFixed(1)}x${box.height.toFixed(1)})`),
+      PHONE_MINIMUM,
+    );
+    expect(await targets.count()).toBeGreaterThan(0);
+    expect(undersized).toEqual([]);
+  });
+}

@@ -1,39 +1,22 @@
 ---
-import { SITE, whatsappLink } from "~/lib/config";
-
+import { whatsappLink } from "~/lib/config";
 interface Props {
-  audience?: "consumer" | "business";
+  message: string;
+  context: "consumer" | "business-intro";
+  /** Section with its own WhatsApp button: this one steps aside there. */
+  until: string;
 }
-
-const { audience = "consumer" } = Astro.props;
-const message = audience === "business"
-  ? `¡Hola, ${SITE.name}! Vi su web y quiero cotizar un pedido para una empresa, colegio o cafetería.`
-  : `¡Hola, ${SITE.name}! Vi su web y quiero pedir. ¿Me pasan sabores, tamaños y precios?`;
-const context = audience === "business" ? "business-intro" : "consumer";
-const label = audience === "business" ? "Cotizar pedido por WhatsApp" : "Hacer pedido por WhatsApp";
-const action = audience === "business" ? "Cotización" : "Pedido";
+const { message, context, until } = Astro.props;
 ---
-
-<a
-  href={whatsappLink(message)}
-  target="_blank"
-  rel="noopener"
-  data-whatsapp-context={context}
-  class="sticky-whatsapp md:hidden"
-  aria-label={label}
->
-  <span class="sticky-whatsapp-icon" aria-hidden="true">
-    <svg viewBox="0 0 32 32" class="h-7 w-7" aria-hidden="true">
-      <circle cx="16" cy="16" r="15" fill="#25D366" />
-      <path fill="#fff" d="M16.04 7.15a8.64 8.64 0 0 0-7.38 13.12l-.93 3.43 3.51-.92a8.65 8.65 0 1 0 4.8-15.63Zm0 15.77a7.1 7.1 0 0 1-3.62-.99l-.26-.15-2.08.54.56-2.02-.17-.27a7.11 7.11 0 1 1 5.57 2.89Zm3.9-5.32c-.21-.11-1.27-.63-1.47-.7-.2-.07-.34-.11-.49.11-.14.21-.56.7-.69.84-.13.14-.25.16-.46.05-.21-.11-.9-.33-1.72-1.06-.64-.57-1.07-1.27-1.2-1.49-.13-.21-.01-.33.1-.44.1-.1.21-.25.32-.38.11-.13.14-.21.21-.36.07-.14.04-.27-.02-.38-.05-.11-.49-1.18-.67-1.62-.18-.43-.36-.37-.49-.38h-.42c-.14 0-.38.05-.58.27-.2.21-.76.74-.76 1.81s.78 2.1.89 2.25c.11.14 1.53 2.34 3.71 3.28.52.22.92.36 1.23.46.52.17.99.14 1.36.09.41-.06 1.27-.52 1.45-1.02.18-.5.18-.94.13-1.02-.05-.09-.2-.14-.41-.25Z" />
-    </svg>
-  </span>
-  <span>
-    <span class="block text-[11px] font-medium leading-none text-white/80">{action}</span>
-    <span class="block font-display text-sm leading-tight">WhatsApp</span>
-  </span>
-</a>
+<a class="sticky" href={whatsappLink(message)} target="_blank" rel="noopener" data-whatsapp-context={context} data-sticky-until={until}><svg aria-hidden="true"><use href="#i-chat"></use></svg><span>Escríbenos</span></a>
 
 <script>
-  import "~/scripts/sticky-whatsapp-animation.js";
+  // Shown between the opening stage and the closing section, which carry their own button.
+  const link = document.querySelector<HTMLElement>("[data-sticky-until]")!;
+  const seen = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting || (entry.target.matches(".end, " + link.dataset.stickyUntil) && entry.boundingClientRect.top < 0) ? seen.add(entry.target) : seen.delete(entry.target)));
+    link.classList.toggle("is-on", seen.size === 0);
+  });
+  document.querySelectorAll(`.stage, ${link.dataset.stickyUntil}, .end`).forEach((el) => observer.observe(el));
 </script>

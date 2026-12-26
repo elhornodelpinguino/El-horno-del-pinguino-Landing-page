@@ -1,0 +1,24 @@
+---
+import { SITE, whatsappLink } from "~/lib/config";
+const ask = (text: string) => ({ href: whatsappLink(`¡Hola, ${SITE.name}! ${text}`), target: "_blank", rel: "noopener", "data-whatsapp-context": "consumer" });
+// Decorative pieces: home.js drops the walnuts, flies the butterflies and stacks the donuts.
+---
+<section class="more" aria-labelledby="t4">
+  <h2 class="more-title" id="t4"><span>También </span><span>horneamos</span></h2>
+  <a class="block b-nuez" {...ask("Me interesa la torta de café y nuez.")} aria-labelledby="n1 go1">
+    <span class="txt"><span class="name" id="n1">Torta de café y nuez</span><span class="go" id="go1">Pedir por WhatsApp</span></span>
+    <span class="pic"><img src="/home/nuez.webp" width="1500" height="1085" alt="" loading="lazy" />{Array.from({ length: 9 }, (_, i) => <i class={`nut n${i % 4}`} aria-hidden="true"></i>)}</span>
+  </a>
+  <a class="block b-fiesta" {...ask("Quiero una torta para celebrar.")} aria-labelledby="n2 go2">
+    <span class="txt"><span class="name" id="n2">Tortas para celebrar</span><span class="go" id="go2">Pedir por WhatsApp</span></span>
+    <span class="pic">
+      <img class="base" src="/home/mariposas.webp" width="1200" height="1210" alt="" loading="lazy" />
+      <img class="topper" src="/home/mariposas.webp" width="1200" height="1210" alt="" loading="lazy" />
+      {[0, 1, 2].map(() => <i class="fly" aria-hidden="true"><b></b><b></b></i>)}
+    </span>
+  </a>
+  <a class="block b-donas" {...ask("Quiero minidonas personalizadas.")} aria-labelledby="n3 go3">
+    <span class="txt"><span class="name" id="n3">Minidonas personalizadas</span><span class="go" id="go3">Pedir por WhatsApp</span></span>
+    <span class="pic">{["perlas", "uno", "lazo", "oreo"].map((name) => <img class={`d-${name}`} src={`/home/dona-${name}.webp`} width="1200" height="907" alt="" loading="lazy" />)}</span>
+  </a>
+</section>

@@ -5,6 +5,9 @@ import { describe, it, expect } from "vitest";
 
 import { contrastRatio } from "./brand-contrast.test";
 
+// Only the 404 page still has a light/dark theme (BaseLayout + global.css); the
+// order options live in home.css now and are checked in brand-contrast.test.ts.
+//
 // Dark mode swaps *roles*, not brand colours. Surfaces (cream sections, white
 // cards) and the inks painted on them change with the theme; the brand fills
 // (magenta bands, orange bands, buttons) never do. Brand bands are marked
@@ -71,13 +74,6 @@ describe("theme roles", () => {
     for (const role of [...SURFACES, ...INKS]) {
       expect(island[role], role).toBe(light[role]);
     }
-  });
-
-  it("paints order options on a theme surface, not the browser's white popup", () => {
-    const rule = css.match(/\.order-blank option\s*\{([^}]*)\}/);
-    expect(rule, ".order-blank option rule").not.toBeNull();
-    expect(rule![1]).toMatch(/(?:^|[\s;])color:\s*var\(--ink\)/);
-    expect(rule![1]).toMatch(/background-color:\s*var\(--surface-raised\)/);
   });
 
   it("tells the browser which scheme each theme uses", () => {

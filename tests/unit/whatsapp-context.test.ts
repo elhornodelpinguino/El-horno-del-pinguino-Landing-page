@@ -30,7 +30,8 @@ function files(): string[] {
 }
 
 // An <a> that sends to WhatsApp: built with whatsappLink(), or from one of the
-// variables that hold such a link.
+// variables that hold such a link. (MoreCakes spreads href and context together
+// from one helper; the e2e smoke test checks the rendered links.)
 const WA_HREF = /href=\{(?:[^}]*whatsappLink\(|ctaHref\b|cta\.href\b|defaultLink\b|quoteLink\b|introLink\b|closingLink\b|orderLink\b|social\.href\b)/;
 
 describe("WhatsApp click tags", () => {
@@ -65,10 +66,17 @@ describe("WhatsApp click tags", () => {
     expect(header).not.toMatch(/context:\s*undefined/);
   });
 
-  it("the footer tags only its WhatsApp social icon, with the page's context", () => {
+  it("the home and /negocios footer tags its WhatsApp link with the page's context", () => {
+    const footer = readFileSync(path.join(root, "src/components/HomeFooter.astro"), "utf8");
+    expect(footer).toMatch(/whatsappContext = "consumer"/);
+    expect(footer.match(/data-whatsapp-context=/g)).toHaveLength(1);
+    expect(footer).toMatch(/whatsappLink\([^>]*data-whatsapp-context=\{whatsappContext\}/);
+    expect(readFileSync(path.join(root, "src/pages/negocios.astro"), "utf8")).toMatch(/<HomeFooter whatsappContext="business-closing"/);
+  });
+
+  it("the 404 footer tags only its WhatsApp social icon", () => {
     const contact = readFileSync(path.join(root, "src/components/Contact.astro"), "utf8");
     expect(contact).toMatch(/data-whatsapp-context=\{social\.icon === "whatsapp" \? whatsappContext : undefined\}/);
     expect(contact).toMatch(/whatsappContext = "consumer"/);
-    expect(readFileSync(path.join(root, "src/pages/negocios.astro"), "utf8")).toMatch(/<Contact whatsappContext="business-closing"/);
   });
 });

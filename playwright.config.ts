@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 // Prefer a system Chromium-based browser when present so local runs do not
 // depend on Playwright's downloaded build matching the installed version.
-const systemChromium = ["/usr/bin/chromium-browser", "/usr/bin/google-chrome-stable"].find((path) =>
+const systemChromium = ["/usr/bin/chromium-browser", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].find((path) =>
   existsSync(path),
 );
 

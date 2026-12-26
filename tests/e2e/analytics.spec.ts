@@ -52,6 +52,9 @@ test.describe("commercial analytics", () => {
       route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>stub</title>" }),
     );
     await page.goto("/negocios");
+    // The closing button is hidden until its section scrolls into view.
+    await page.waitForTimeout(500);
+    await page.locator(".cierre").evaluate((el) => el.scrollIntoView());
     const link = page.getByRole("link", { name: "Escribir por WhatsApp" });
     const href = await link.getAttribute("href");
     const popupPromise = page.waitForEvent("popup");

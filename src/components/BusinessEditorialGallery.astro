@@ -1,38 +1,15 @@
 ---
 import { BUSINESS_GALLERY } from "~/lib/business-media";
 ---
-
-<section id="trabajos" class="negocios-gallery flow-section py-16 sm:py-24" aria-labelledby="negocios-gallery-heading">
-  <div class="section">
-    <div class="negocios-gallery-intro">
-      <div>
-        <span class="n-eyebrow text-ink-role-accent">Una mirada al trabajo</span>
-        <h2 id="negocios-gallery-heading" class="n-h2 mt-3 max-w-[16ch] text-ink-role-brand">
-          Así se ve un pedido cuando toma forma.
-        </h2>
-      </div>
-      <p class="max-w-[38ch] leading-relaxed text-ink-role/90">
-        Distintas presentaciones, el mismo cuidado por el detalle. Mira ejemplos reales del trabajo
-        antes de cerrar tu pedido.
-      </p>
-    </div>
-
-    <div class="negocios-gallery-grid mt-10" data-negocios-gallery>
-      {BUSINESS_GALLERY.map((item) => (
-        <figure data-negocios-anim="gallery" class="negocios-gallery-item">
-          <img
-            src={item.src}
-            srcset={item.srcset}
-            sizes={item.sizes}
-            alt={item.alt}
-            width={item.width}
-            height={item.height}
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>{item.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
+<section id="trabajos" class="trabajos" aria-labelledby="n-trabajos">
+  <h2 class="big" id="n-trabajos">Así se ve un pedido cuando toma forma</h2>
+  <p class="lead">Distintas presentaciones, el mismo cuidado por el detalle. Mira ejemplos reales del trabajo antes de cerrar tu pedido.</p>
+  <div class="galeria" data-negocios-gallery>
+    {BUSINESS_GALLERY.map((item) => (
+      <figure>
+        <img src={item.src} srcset={item.srcset} sizes={item.sizes} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+        <figcaption>{item.caption}</figcaption>
+      </figure>
+    ))}
   </div>
 </section>

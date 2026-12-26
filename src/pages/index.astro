@@ -1,19 +1,17 @@
 ---
-import BaseLayout from "~/layouts/BaseLayout.astro";
+import SceneLayout from "~/layouts/SceneLayout.astro";
+import HomeSymbols from "~/components/HomeSymbols.astro";
 import Hero from "~/components/Hero.astro";
-import Marquee from "~/components/Marquee.astro";
-import ProductGrid from "~/components/ProductGrid.astro";
-import Statement from "~/components/Statement.astro";
-import FlavourShowcase from "~/components/FlavourShowcase.astro";
-import BusinessBridge from "~/components/BusinessBridge.astro";
-import HowToOrder from "~/components/HowToOrder.astro";
-
-import Trust from "~/components/Trust.astro";
-import FAQ from "~/components/FAQ.astro";
 import AnnouncementBanner from "~/components/AnnouncementBanner.astro";
+import RealPhotos from "~/components/RealPhotos.astro";
+import ProductGrid from "~/components/ProductGrid.astro";
+import MoreCakes from "~/components/MoreCakes.astro";
+import HowToOrder from "~/components/HowToOrder.astro";
+import FAQ from "~/components/FAQ.astro";
+import BusinessBridge from "~/components/BusinessBridge.astro";
 import FinalCTA from "~/components/FinalCTA.astro";
-import Contact from "~/components/Contact.astro";
 import StickyWhatsApp from "~/components/StickyWhatsApp.astro";
+import HomeFooter from "~/components/HomeFooter.astro";
 import ErrorBoundary from "~/components/ErrorBoundary.astro";
 import { getProducts, loadFallback } from "~/lib/api";
 import type { Product } from "~/lib/api";
@@ -50,27 +48,32 @@ if (products.length > 0) {
   }));
 }
 ---
-<BaseLayout
+<SceneLayout
+  themeColor="#1F49D6"
   title={`${SITE.name} — Minitortas y minidonas artesanales en Loja`}
   description={SITE.description}
   canonicalUrl="https://elhornodelpinguino.com"
   jsonLd={jsonLd}
 >
+  <HomeSymbols />
+  <a class="skip" href="#oreo">Saltar al contenido</a>
   <main>
     <Hero />
     <AnnouncementBanner banners={content.banners} />
-    <Marquee />
-    <FlavourShowcase />
+    <RealPhotos />
     <ErrorBoundary hasError={hasProductsError} message="No pudimos cargar los productos ahora. Escríbenos y te contamos lo que tenemos.">
       <ProductGrid products={products} />
     </ErrorBoundary>
-    <Statement />
-    <Trust />
+    <MoreCakes />
     <HowToOrder />
     <FAQ faqs={faqs} />
     <BusinessBridge />
     <FinalCTA />
-    <StickyWhatsApp />
   </main>
-  <Contact />
-</BaseLayout>
+  <StickyWhatsApp message={`¡Hola, ${SITE.name}! Vi su web y quiero pedir. ¿Me pasan sabores, tamaños y precios?`} context="consumer" until=".order" />
+  <HomeFooter />
+
+  <script>
+    import "~/scripts/home.js";
+  </script>
+</SceneLayout>

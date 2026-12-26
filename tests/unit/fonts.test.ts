@@ -6,8 +6,10 @@ import { describe, it, expect } from "vitest";
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 
-const css = read("src/styles/global.css");
+const css = read("src/styles/global.css"); // 404 page
+const homeCss = read("src/styles/home.css"); // home and /negocios
 const layout = read("src/layouts/BaseLayout.astro");
+const sceneLayout = read("src/layouts/SceneLayout.astro");
 const headers = read("public/_headers");
 const csp = headers.match(/Content-Security-Policy:\s*(.+)/)?.[1] ?? "";
 
@@ -18,9 +20,9 @@ const directive = (name: string) =>
 // stylesheet on another origin (~1 s of FCP on mobile) that the CSP also
 // blocked as a preload. They are static files now.
 describe("self-hosted fonts", () => {
-  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
-  const face = (family: string, weight: string) =>
-    faces.find(
+  const facesOf = (sheet: string) => [...sheet.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  const face = (family: string, weight: string, sheet = css) =>
+    facesOf(sheet).find(
       (f) => new RegExp(`font-family:\\s*["']?${family}["']?`).test(f) && new RegExp(`font-weight:\\s*${weight}\\s*;`).test(f),
     );
 
@@ -38,9 +40,25 @@ describe("self-hosted fonts", () => {
     }
   });
 
-  it("points every @font-face at a woff2 that exists under public/fonts", () => {
-    const urls = [...css.matchAll(/url\("?(\/fonts\/[^")]+\.woff2)"?\)/g)].map((m) => m[1]);
+  it("declares Bagel Fat One and Poppins 500/600/700 for the home and /negocios", () => {
+    for (const weight of ["500", "600", "700"]) {
+      const f = face("Poppins", weight, homeCss);
+      expect(f, `Poppins ${weight}`).toBeDefined();
+      expect(f).toMatch(/font-display:\s*swap/);
+      expect(f).toMatch(/format\("woff2"\)/);
+    }
+    const display = facesOf(homeCss).find((f) => /"Bagel Fat One"/.test(f));
+    expect(display).toBeDefined();
+    expect(display).toMatch(/format\("woff2"\)/);
+  });
+
+  it.each([
+    ["global.css", css],
+    ["home.css", homeCss],
+  ])("points every @font-face in %s at a woff2 that exists under public/fonts", (_, sheet) => {
+    const urls = [...sheet.matchAll(/url\("?(\/fonts\/[^")]+\.woff2)"?\)/g)].map((m) => m[1]);
     expect(urls.length).toBeGreaterThanOrEqual(4);
+    expect(urls).toHaveLength(facesOf(sheet).length);
     for (const url of urls) {
       const file = path.join(root, "public", url);
       expect(existsSync(file), url).toBe(true);
@@ -51,21 +69,28 @@ describe("self-hosted fonts", () => {
   it("ships the OFL license next to the fonts", () => {
     expect(existsSync(path.join(root, "public/fonts/OFL-Fraunces.txt"))).toBe(true);
     expect(existsSync(path.join(root, "public/fonts/OFL-Poppins.txt"))).toBe(true);
+    expect(existsSync(path.join(root, "public/fonts/OFL-BagelFatOne.txt"))).toBe(true);
   });
 
-  it("preloads the hero fonts (display face and body weight) as crossorigin woff2", () => {
-    const preloads = [...layout.matchAll(/<link[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]);
+  it.each([
+    ["BaseLayout", layout, css, ["fraunces", "poppins-latin-500"]],
+    ["SceneLayout", sceneLayout, homeCss, ["bagel-fat-one", "poppins-latin-600"]],
+  ])("%s preloads its first-paint fonts as crossorigin woff2", (_, source, sheet, expected) => {
+    const preloads = [...source.matchAll(/<link[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]);
     const fonts = preloads.filter((p) => /as="font"/.test(p));
-    expect(fonts.some((p) => /fraunces/.test(p))).toBe(true);
-    expect(fonts.some((p) => /poppins-latin-500/.test(p))).toBe(true);
+    for (const name of expected) expect(fonts.some((p) => p.includes(name)), name).toBe(true);
     for (const p of fonts) {
       expect(p).toMatch(/type="font\/woff2"/);
       expect(p).toMatch(/crossorigin/);
+      // A preload the stylesheet never asks for is a wasted download.
+      expect(sheet).toContain(p.match(/href="([^"]+)"/)![1]);
     }
   });
 
   it("no longer talks to Google Fonts anywhere the browser can see", () => {
-    expect(layout).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    for (const source of [layout, sceneLayout, css, homeCss, read("src/components/SiteHead.astro")]) {
+      expect(source).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    }
     expect(headers).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
   });
 
@@ -78,22 +103,5 @@ describe("self-hosted fonts", () => {
 
   it("caches the unhashed font files for a year", () => {
     expect(headers).toMatch(/\/fonts\/\*\s*\n\s+Cache-Control:\s*public, max-age=31536000, immutable/);
-  });
-});
-
-// The H1 is the LCP element. A `from({opacity: 0})` keeps it invisible until
-// the script bundle runs, which is exactly the late paint the audit found.
-describe("hero animation", () => {
-  const hero = read("src/scripts/hero-animation.js");
-
-  it("never fades the H1 in: it is visible at first paint", () => {
-    const line = hero.split("\n").find((l) => /\.from\(heading/.test(l)) ?? "";
-    expect(line).not.toBe("");
-    expect(line).not.toMatch(/opacity/);
-  });
-
-  it("does not tween a nav the hero does not contain", () => {
-    expect(hero).not.toMatch(/querySelector\("nav"\)/);
-    expect(hero).not.toMatch(/from\(nav\b/);
   });
 });

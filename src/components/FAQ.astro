@@ -9,30 +9,14 @@ interface Props {
 // (escaped by Astro), never as raw HTML.
 const { faqs = FAQ_FALLBACK } = Astro.props;
 ---
-<section id="preguntas" class="faq-section relative overflow-hidden py-20 sm:py-28">
-  <div class="section relative z-10">
-    <div class="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-      <div class="faq-intro-card" data-faq-anim="intro">
-        <div class="penguin-faq" aria-hidden="true"></div>
-        <span class="eyebrow">Dudas frecuentes</span>
-        <h2 class="display-section mt-3">
-          El pingüino responde
-        </h2>
-      </div>
-
-      <div class="space-y-3" data-faq-root>
-        {faqs.map((faq) => (
-          <details class="faq-item group" data-faq-anim="item">
-            <summary class="faq-summary">{faq.question}<svg class="w-5 h-5 flex-shrink-0 transition-transform duration-300 group-open:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <div class="faq-content transition-all duration-300 overflow-hidden max-h-0"><div class="faq-answer">{faq.answer}</div></div>
-          </details>
-        ))}
-      </div>
-    </div>
+<section id="preguntas" class="preguntas" aria-labelledby="t9">
+  <h2 class="big" id="t9">El pingüino responde</h2>
+  <div class="faq-list" data-faq-root>
+    {faqs.map((faq) => (
+      <details class="faq-item" data-rise>
+        <summary class="faq-summary">{faq.question}</summary>
+        <div class="faq-answer">{faq.answer}</div>
+      </details>
+    ))}
   </div>
 </section>
-
-<script>
-  import "~/scripts/faq-accordion.js";
-  import "~/scripts/faq-animation.js";
-</script>

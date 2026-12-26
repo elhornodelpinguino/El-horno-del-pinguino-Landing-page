@@ -8,40 +8,12 @@ interface Props {
 
 const { products } = Astro.props;
 ---
-
-<section id="catalogo" class="catalog-section relative overflow-hidden py-20 sm:py-28">
-  <div class="section relative z-10">
-    <div class="mb-12">
-      <span data-catalog-anim="eyebrow" class="eyebrow">El catálogo</span>
-      <h2 data-catalog-anim="heading" class="display-section mt-2">
-        Para darte un gusto <span class="text-ink-role-warm">o regalar</span>.
-      </h2>
-      <p data-catalog-anim="copy" class="mt-4 max-w-3xl leading-relaxed text-pretty text-ink-role-brand/90">
-        Elige el que se te antoje y lo coordinamos por WhatsApp: cantidad, fecha y entrega en Loja.
-      </p>
-    </div>
-
-    {
-      products.length === 0 ? (
-        <div data-catalog-anim="empty" class="rounded-3xl bg-surface-raised py-20 text-center shadow-card">
-          <div class="mx-auto mb-4 h-12 w-12 rounded-2xl bg-surface" aria-hidden="true"></div>
-          <p class="font-display text-xl text-ink-role-brand">Estamos horneando el catálogo</p>
-          <p class="mx-auto mt-2 max-w-md text-ink-role-brand/90">Mientras tanto, escríbenos por WhatsApp y te contamos qué tenemos disponible.</p>
-        </div>
-      ) : (
-        <div class="grid gap-6 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product, i) => (
-            <div data-catalog-anim="card" style={`--i: ${i}`}>
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
-      )
-    }
-  </div>
+<section id="catalogo" class="catalogo" aria-labelledby="t7">
+  <h2 class="big" id="t7">El catálogo</h2>
+  <p class="lead">Elige el que se te antoje y lo coordinamos por WhatsApp: cantidad, fecha y entrega en Loja.</p>
+  {products.length === 0 ? (
+    <div class="empty"><strong>Estamos horneando el catálogo</strong>Mientras tanto, escríbenos por WhatsApp y te contamos qué tenemos disponible.</div>
+  ) : (
+    <div class="products">{products.map((product) => <div data-rise><ProductCard product={product} /></div>)}</div>
+  )}
 </section>
-
-<script>
-  import "~/scripts/catalog-animation.js";
-  import "~/scripts/catalog-tilt.js";
-</script>
