@@ -3,35 +3,11 @@
 // sends exactly what the visitor composed. The copy used to ask for those
 // three facts in prose and leave the visitor to type them.
 
-const CHEESECAKE = {
-  src: "/chesscake-hero.webp",
-  alt: "Minitorta de frutos rojos con fresas y arándanos, en su envase",
-  width: 1199,
-  height: 675,
-  position: "42% 62%",
-};
-
 export const ORDER_CHOICES = {
-  // Each "what" carries the real photo the close shows for it, so the picture
-  // never contradicts the order. No mixed shot exists yet, so "mix" keeps the
-  // cheesecake.
   what: [
-    { value: "minitortas", label: "minitortas", message: "minitortas", photo: CHEESECAKE },
-    {
-      value: "minidonas",
-      label: "minidonas",
-      message: "minidonas",
-      photo: {
-        // A hand holding one small box: the scale of a personal craving,
-        // not the wholesale trays.
-        src: "/b2b-gallery-individual.webp",
-        alt: "Mano sosteniendo una cajita de minidonas decoradas en celeste y blanco",
-        width: 1200,
-        height: 900,
-        position: "38% 50%",
-      },
-    },
-    { value: "mix", label: "un poco de todo", message: "un poco de todo (minitortas y minidonas)", photo: CHEESECAKE },
+    { value: "minitortas", label: "minitortas", message: "minitortas" },
+    { value: "minidonas", label: "minidonas", message: "minidonas" },
+    { value: "mix", label: "un poco de todo", message: "un poco de todo (minitortas y minidonas)" },
   ],
   who: [
     { value: "1", label: "solo para mí", message: "solo para mí" },

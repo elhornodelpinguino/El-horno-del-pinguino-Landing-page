@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 
 // Prefer a system Chromium-based browser when present so local runs do not
 // depend on Playwright's downloaded build matching the installed version.
-const systemChromium = ["/usr/bin/chromium-browser", "/usr/bin/google-chrome-stable"].find((path) =>
+const systemChromium = ["/usr/bin/chromium-browser", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].find((path) =>
   existsSync(path),
 );
 
@@ -30,7 +30,9 @@ export default defineConfig({
     // Static build: `ENABLE_E2E_FIXTURES` must be present at BUILD time
     // (getStaticPaths reads it), so the build step runs here, not just
     // preview. `npm run preview` then serves the resulting `dist/` output.
-    command: "npm run build && npm run preview",
+    // --ignore-lock keeps the preview in the foreground: Astro 7.5 sends it to
+    // the background when a coding agent runs it, and Playwright sees it exit.
+    command: "npm run build && npm run preview -- --ignore-lock",
     port: 4321,
     reuseExistingServer: !process.env.CI,
     // Explicit opt-in so `src/pages/e2e-fixtures/*` routes are emitted by

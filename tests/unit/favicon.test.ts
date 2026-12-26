@@ -7,7 +7,7 @@ import sharp from "sharp";
 // of 48px, reachable at a stable URL and declared via <link rel="icon">.
 // https://developers.google.com/search/docs/appearance/favicon-in-search
 const PUBLIC = path.resolve(__dirname, "../../public");
-const LAYOUT = path.resolve(__dirname, "../../src/layouts/BaseLayout.astro");
+const HEAD = path.resolve(__dirname, "../../src/components/SiteHead.astro");
 
 const PNG_ICONS: Array<[file: string, size: number]> = [
   ["favicon-96.png", 96],
@@ -41,8 +41,9 @@ describe("favicon assets", () => {
   });
 });
 
-describe("BaseLayout favicon links", () => {
-  const html = readFileSync(LAYOUT, "utf8");
+// seo.test.ts checks that both layouts use this head.
+describe("shared head favicon links", () => {
+  const html = readFileSync(HEAD, "utf8");
 
   it("declares the 96px PNG icon Google can index", () => {
     expect(html).toMatch(

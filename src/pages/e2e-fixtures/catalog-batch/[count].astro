@@ -26,7 +26,7 @@ export function getStaticPaths() {
   return fixturePathsFor(process.env.ENABLE_E2E_FIXTURES);
 }
 
-import BaseLayout from "~/layouts/BaseLayout.astro";
+import SceneLayout from "~/layouts/SceneLayout.astro";
 import ProductGrid from "~/components/ProductGrid.astro";
 import type { Product } from "~/lib/api";
 
@@ -48,6 +48,6 @@ function makeFixtureProduct(i: number): Product {
 const products: Product[] = Array.from({ length: count }, (_, i) => makeFixtureProduct(i + 1));
 ---
 
-<BaseLayout title="QA fixture — catalog batch">
+<SceneLayout title="QA fixture — catalog batch">
   <ProductGrid products={products} />
-</BaseLayout>
+</SceneLayout>

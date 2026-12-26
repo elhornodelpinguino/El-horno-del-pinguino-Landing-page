@@ -1,0 +1,5 @@
+---
+import { whatsappLink } from "~/lib/config";
+interface Props { message: string }
+---
+<a class="cta" href={whatsappLink(Astro.props.message)} target="_blank" rel="noopener" data-whatsapp-context="consumer"><svg aria-hidden="true"><use href="#i-chat"></use></svg>Pedir por WhatsApp</a>

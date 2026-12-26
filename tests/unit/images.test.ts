@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -9,20 +9,31 @@ import { BUSINESS_SEGMENTS } from "~/lib/business-segments";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-const widthOf = async (publicPath: string) => (await sharp(path.join(root, "public", publicPath)).metadata()).width;
 
-describe("decorative penguins", () => {
-  const css = read("src/styles/global.css");
-  const penguins = [...css.matchAll(/url\("(\/penguin-[a-z-]+\.[a-z]+)"\)/g)]
-    .map((m) => m[1])
-    .filter((url) => !url.includes("sprite"));
+describe("page art", () => {
+  const css = ["global", "home", "negocios"].map((name) => read(`src/styles/${name}.css`)).join("\n");
+  const markup = readdirSync(path.join(root, "src/components"))
+    .filter((name) => name.endsWith(".astro"))
+    .map((name) => read(`src/components/${name}`))
+    .concat(read("src/pages/negocios.astro"))
+    .join("\n");
 
-  it("are referenced as webp that exists (the PNGs were 4-5x heavier)", () => {
+  it("every penguin is a webp that exists (the PNGs were 4-5x heavier)", () => {
+    const inCss = [...css.matchAll(/url\("?(\/penguin-[a-z-]+\.[a-z]+)"?\)/g)].map((m) => m[1]);
+    const inMarkup = [...markup.matchAll(/"(\/penguin-[a-z-]+\.[a-z]+)"/g)].map((m) => m[1]);
+    // The sprite sheet is pixel art: a PNG on purpose.
+    const penguins = [...inCss, ...inMarkup].filter((url) => !url.includes("sprite"));
     expect(penguins.length).toBeGreaterThan(0);
     for (const url of penguins) {
       expect(url, url).toMatch(/\.webp$/);
       expect(existsSync(path.join(root, "public", url)), url).toBe(true);
     }
+  });
+
+  it("every /home/ image named in the styles and markup exists", () => {
+    const urls = [...(css + markup).matchAll(/["(](\/home\/[a-z-]+\.webp)[")]/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(existsSync(path.join(root, "public", url)), url).toBe(true);
   });
 
   it("the 404 art uses the webp too", () => {
@@ -35,25 +46,17 @@ describe("decorative penguins", () => {
   });
 });
 
-describe("flavour photos", () => {
-  const showcase = read("src/components/FlavourShowcase.astro");
+describe("real flavour photos", () => {
+  const photos = read("src/components/RealPhotos.astro");
 
-  it("offer a resized variant per photo, declared with its true width", async () => {
-    const entries = [...showcase.matchAll(/image: "(\/flavour-[a-z-]+)\.webp"/g)].map((m) => m[1]);
-    expect(entries).toHaveLength(3);
-    for (const base of entries) {
-      const small = await widthOf(`${base}-sm.webp`);
-      const full = await widthOf(`${base}.webp`);
-      expect(small, base).toBe(640);
-      expect(small).toBeLessThan(full!);
-      expect(showcase, base).toContain(`srcset: "${base}-sm.webp 640w, ${base}.webp ${full}w"`);
+  it("declare the true pixel size of each file, so nothing shifts or stretches", async () => {
+    const files = [...photos.matchAll(/file: "([a-z-]+)"/g)].map((m) => m[1]);
+    expect(files).toHaveLength(3);
+    const [, width, height] = photos.match(/<img[^>]*width="(\d+)" height="(\d+)"/) ?? [];
+    for (const file of files) {
+      const meta = await sharp(path.join(root, `public/home/${file}.webp`)).metadata();
+      expect([meta.width, meta.height], file).toEqual([Number(width), Number(height)]);
     }
-    expect(showcase).toMatch(/srcset=\{item\.srcset\}/);
-    expect(showcase).toMatch(/sizes="[^"]*320px[^"]*"/);
-  });
-
-  it("keeps the original as src so non-srcset consumers still work", () => {
-    expect(showcase).toMatch(/src=\{item\.image\}/);
   });
 });
 

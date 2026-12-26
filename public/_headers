@@ -2,7 +2,7 @@
 # Docs: https://developers.cloudflare.com/pages/configuration/headers/
 #
 # The CSP is built from the origins this landing actually uses:
-#   - Fonts               self-hosted under /fonts (Fraunces + Poppins, OFL)
+#   - Fonts               self-hosted under /fonts (Bagel Fat One + Fraunces + Poppins, OFL)
 #   - Cloudinary          res.cloudinary.com (product images)
 #   - Backend admin API   horno-product-admin.onrender.com (catalog fetch)
 # `style-src`/`script-src` keep 'unsafe-inline' because Astro emits inline
@@ -20,4 +20,9 @@
 # Font files are not content-hashed, so cache them for a year and rename the
 # file when a font changes.
 /fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Scroll films carry their version in the name (oreo-800.v1.bin): bump it when
+# a film changes.
+/home/films/*
   Cache-Control: public, max-age=31536000, immutable

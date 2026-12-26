@@ -1,0 +1,69 @@
+---
+import { ANALYTICS_CONFIG, SITE } from "~/lib/config";
+import { serializeJsonLd } from "~/lib/json-ld";
+import { buildHeadSeo } from "~/lib/seo";
+import { MEASURED_ROUTES, normalizeRoute } from "~/scripts/analytics.js";
+
+// Everything a page needs in <head> except its styles, fonts and theme.
+export interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+  /** Keep the page out of search results (no canonical, no og:url). */
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+  themeColor?: string;
+}
+
+const {
+  title = `${SITE.name} — Postres artesanales hechos para sorprender`,
+  description = SITE.description,
+  ogImage = "/og-image.png",
+  canonicalUrl = Astro.url.href,
+  noindex = false,
+  jsonLd,
+  themeColor = "#a81452",
+} = Astro.props;
+
+const seo = buildHeadSeo({ canonicalUrl, noindex, site: Astro.site });
+const ogImg = new URL(ogImage, Astro.site).href;
+const analyticsEndpoint = ANALYTICS_CONFIG?.endpoint;
+const analyticsRoute = normalizeRoute(Astro.url.pathname);
+const shouldLoadAnalytics = analyticsEndpoint !== undefined && analyticsRoute !== null && MEASURED_ROUTES.includes(analyticsRoute);
+---
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<title>{title}</title>
+<meta name="description" content={description} />
+{seo.robots && <meta name="robots" content={seo.robots} />}
+{seo.canonical && <link rel="canonical" href={seo.canonical} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+{seo.ogUrl && <meta property="og:url" content={seo.ogUrl} />}
+<meta property="og:image" content={ogImg} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:image" content={ogImg} />
+<meta name="theme-color" content={themeColor} />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{
+  jsonLd && (
+    <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+  )
+}
+{shouldLoadAnalytics && <meta name="analytics-endpoint" content={analyticsEndpoint} />}
+{
+  shouldLoadAnalytics && (
+    <script>
+      import { initializeAnalytics } from "~/scripts/analytics.js";
+      const endpoint = document.querySelector('meta[name="analytics-endpoint"]')?.getAttribute("content");
+      if (endpoint) initializeAnalytics({ endpoint });
+    </script>
+  )
+}

@@ -1,6 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-
 import { describe, it, expect } from "vitest";
 
 import { ORDER_CHOICES, buildOrderMessage, choiceLabel } from "./order-sentence.js";
@@ -30,21 +27,6 @@ describe("buildOrderMessage", () => {
     expect(message).not.toContain("undefined");
     expect(message).toBe(buildOrderMessage("X", {}));
     expect(message).toContain(ORDER_CHOICES.what[0].message);
-  });
-});
-
-describe("order photos", () => {
-  it("gives every 'what' choice a real photo from public/ with alt text", () => {
-    for (const option of ORDER_CHOICES.what) {
-      expect(option.photo, option.value).toBeDefined();
-      expect(existsSync(path.resolve(__dirname, "../../public", option.photo.src.slice(1))), option.photo.src).toBe(true);
-      expect(option.photo.alt.length).toBeGreaterThan(10);
-    }
-  });
-
-  it("shows donuts when the visitor asks for minidonas", () => {
-    const donuts = ORDER_CHOICES.what.find((option) => option.value === "minidonas");
-    expect(donuts?.photo.src).toBe("/b2b-gallery-individual.webp");
   });
 });
 

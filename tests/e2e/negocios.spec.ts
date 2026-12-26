@@ -19,7 +19,6 @@ test.describe("/negocios — B2B outbound collateral page", () => {
     const mediaSegments = ["cafeterias", "colegios", "clubes", "empresas"];
     for (const slug of mediaSegments) {
       const row = page.locator(`[data-negocios-segment='${slug}']`);
-      await expect(row).toHaveClass(/negocios-row--media/);
       await expect(row.locator("figure img")).toHaveCount(1);
       await expect(row.locator("img")).toHaveAttribute("src", /b2b-/);
       await expect(row.locator("img")).toHaveAttribute("srcset", /720w/);
@@ -31,6 +30,7 @@ test.describe("/negocios — B2B outbound collateral page", () => {
     await page.goto("/negocios");
 
     const gallery = page.locator("[data-negocios-gallery]");
+    await gallery.evaluate((el) => el.scrollIntoView());
     await expect(gallery.locator("figure")).toHaveCount(4);
     await expect(gallery.locator("figcaption")).toHaveText([
       "Pedidos por volumen",
@@ -53,10 +53,6 @@ test.describe("/negocios — B2B outbound collateral page", () => {
     await expect(page.locator(".negocios-product-block")).toHaveCount(2);
     await expect(page.locator(".negocios-product-block h3")).toHaveText(["Cheesecake", "Minidonas"]);
     await expect(page.locator(".negocios-products h2")).toHaveText("Cheesecake y minidonas para tu pedido");
-    await expect(page.locator(".negocios-products .negocios-product-copy .n-eyebrow")).toHaveText([
-      "Producto",
-      "Producto",
-    ]);
     await expect(page.locator(".negocios-products")).not.toContainText(/minitorta/i);
     await expect(page.locator(".negocios-step-media")).toHaveCount(4);
     await expect(page.locator(".negocios-step-media img")).toHaveCount(4);
@@ -81,8 +77,7 @@ test.describe("/negocios — B2B outbound collateral page", () => {
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await expect(page.locator(".negocios-hero-media")).toHaveAttribute("width", "1600");
-    await expect(page.locator(".negocios-gallery-grid figure")).toHaveCount(4);
+    await expect(page.locator("[data-negocios-gallery] figure")).toHaveCount(4);
     await expect(page.locator(".negocios-step-media")).toHaveCount(4);
   });
 
@@ -111,10 +106,10 @@ test.describe("/negocios — B2B outbound collateral page", () => {
   test("loads every selected image with explicit dimensions", async ({ page }) => {
     await page.goto("/negocios");
     const images = page.locator(
-      ".negocios-hero-media, [data-negocios-segment] img, [data-negocios-gallery] img, .negocios-product-block img, .negocios-step-media img",
+      "[data-negocios-segment] img, [data-negocios-gallery] img, .negocios-product-block img, .negocios-step-media img",
     );
     const count = await images.count();
-    expect(count).toBe(15);
+    expect(count).toBe(14);
 
     for (let i = 0; i < count; i++) {
       const image = images.nth(i);
@@ -162,6 +157,14 @@ test.describe("/negocios — B2B outbound collateral page", () => {
     await expect(suspiciousStats).toHaveCount(0);
   });
 
+  test("proof figures count up to exactly the sanctioned values", async ({ page }) => {
+    await page.goto("/negocios");
+    await expect(page.locator("html")).toHaveClass(/live/);
+    await page.locator(".numeros").evaluate((el) => el.scrollIntoView());
+    await page.waitForTimeout(1500);
+    await expect(page.locator("[data-count]")).toHaveText(["+120", "3"]);
+  });
+
   test("has zero console errors on load", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (msg) => {
@@ -194,74 +197,56 @@ test.describe("/negocios — B2B outbound collateral page", () => {
     expect(found).toBe(true);
   });
 
-  test("reduced motion: nothing stays stuck at opacity 0", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(msg.text());
-    });
-
+  // Whether anything stays hidden after scrolling, under reduced motion or
+  // without scripts is checked for both pages in visual-refresh.spec.ts.
+  test("reduced motion: the opening is one still donut, not an empty canvas", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/negocios");
     await page.waitForTimeout(500);
-
-    const targets = page.locator("[data-negocios-anim]");
-    const count = await targets.count();
-    expect(count).toBeGreaterThan(0);
-
-    for (let i = 0; i < count; i++) {
-      const opacity = await targets.nth(i).evaluate((el) => window.getComputedStyle(el).opacity);
-      expect(opacity).toBe("1");
-    }
-
-    expect(errors).toEqual([]);
+    await expect(page.locator(".una img")).toBeVisible();
+    await expect(page.locator(".docenas")).toBeHidden();
   });
 
-  // Motion is two-tier: the hero runs an entrance timeline on load, everything
-  // below the fold reveals on scroll. So "nothing stuck" is asserted twice —
-  // above the fold without scrolling, and everywhere else after scrolling
-  // through. Both matter: a visitor who never scrolls must still see the hero,
-  // and a visitor who does must never hit an invisible section.
   test("standard motion: hero entrance settles without scrolling", async ({ page }) => {
     await page.goto("/negocios");
     await page.waitForTimeout(2200);
 
-    const heroTargets = page.locator(".negocios-hero [data-negocios-anim]");
-    const count = await heroTargets.count();
-    expect(count).toBeGreaterThan(0);
-
-    for (let i = 0; i < count; i++) {
-      const opacity = await heroTargets.nth(i).evaluate((el) => window.getComputedStyle(el).opacity);
-      expect(opacity).toBe("1");
+    for (const selector of [".tu", ".line", ".w0", ".foot .cta"]) {
+      const target = page.locator(`.stage ${selector}`);
+      await expect(target).toBeVisible();
+      await expect(target).toHaveCSS("opacity", "1");
     }
+    // The donuts are drawn on the canvas: the tray must not be blank.
+    const painted = await page.locator(".docenas").evaluate((el) => {
+      const canvas = el as HTMLCanvasElement;
+      return canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v > 0);
+    });
+    expect(painted).toBe(true);
   });
 
-  test("standard motion: every scroll reveal settles with nothing stuck at opacity 0", async ({
-    page,
-  }) => {
-    await page.goto("/negocios");
+  for (const [name, viewport] of [
+    ["desktop", { width: 1280, height: 800 }],
+    ["mobile", { width: 375, height: 800 }],
+  ] as const) {
+    test(`the opening pins during scroll and releases with no leftover gap on ${name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/negocios");
+      await expect(page.locator("html")).toHaveClass(/live/);
+      await page.waitForTimeout(500);
+      const top = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
 
-    // Walk down in steps so each trigger passes its start position, the way a
-    // reader scrolls — a single jump to the bottom can skip triggers.
-    const steps = 8;
-    for (let i = 1; i <= steps; i++) {
-      await page.evaluate(
-        ([step, total]) =>
-          window.scrollTo(0, (document.body.scrollHeight / total) * step),
-        [i, steps],
-      );
-      await page.waitForTimeout(250);
-    }
-    await page.waitForTimeout(1500);
+      await page.evaluate(() => window.scrollBy(0, 600));
+      await page.waitForTimeout(300);
+      expect(Math.abs(await top(".stage"))).toBeLessThan(2);
 
-    const targets = page.locator("[data-negocios-anim], [data-negocios-segment]");
-    const count = await targets.count();
-    expect(count).toBeGreaterThan(0);
-
-    for (let i = 0; i < count; i++) {
-      const opacity = await targets.nth(i).evaluate((el) => window.getComputedStyle(el).opacity);
-      expect(opacity).toBe("1");
-    }
-  });
+      // Past the end of the pin the next section follows the stage directly.
+      await page.evaluate(() => window.scrollBy(0, window.innerHeight * 2.6));
+      await page.waitForTimeout(300);
+      expect(await top(".stage")).toBeLessThan(-100);
+      const stageBottom = await page.locator(".stage").evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(Math.abs((await top(".numeros")) - stageBottom)).toBeLessThan(2);
+    });
+  }
 });
 
 test.describe("Homepage hand-off to /negocios", () => {
@@ -282,14 +267,14 @@ test.describe("Homepage hand-off to /negocios", () => {
   test("Hero desktop nav anchor navigates to /negocios", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    const desktopNavLink = page.locator("nav .hidden.lg\\:flex a", { hasText: "Para negocios" });
+    const desktopNavLink = page.locator(".nav-real nav a:visible", { hasText: "Negocios" });
     await expect(desktopNavLink).toHaveAttribute("href", "/negocios/");
   });
 
   test("/negocios gets its own nav: its sections in page order, a way home and a business CTA", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/negocios");
-    const links = page.locator("nav .hidden.lg\\:flex a");
+    const links = page.locator(".nav-real nav a:not(.nav-cta):visible");
     await expect(links).toHaveText(["Cómo trabajamos", "Tu negocio", "Trabajos", "Productos", "Precio", "Para casa"]);
 
     // Every section link points at a section of this page, in reading order.
@@ -313,17 +298,14 @@ test.describe("Homepage hand-off to /negocios", () => {
     const cta = page.locator("nav a[href*='wa.me']");
     await expect(cta).toHaveText(/Cotizar por WhatsApp/);
     expect(decodeURIComponent((await cta.getAttribute("href"))!)).toMatch(/negocio/i);
-
-    // Scrollspy runs here too.
-    await page.evaluate(() => window.scrollTo(0, document.querySelector("#precio")!.getBoundingClientRect().top + window.scrollY - 100));
-    await expect(page.locator('nav .hidden.lg\\:flex a[aria-current="location"]')).toHaveText("Precio");
   });
 
-  test("Hero mobile nav anchor navigates to /negocios", async ({ page }) => {
+  // The phone nav keeps two links, neither of them /negocios.
+  test("phones still reach /negocios, from the bridge and the footer", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
-    const mobileNavLink = page.locator("[data-mobile-nav] a", { hasText: "Para negocios" });
-    await expect(mobileNavLink).toHaveAttribute("href", "/negocios/");
+    await expect(page.locator('#negocios a[href="/negocios/"]')).toBeVisible();
+    await expect(page.locator('footer a[href="/negocios/"]')).toBeVisible();
   });
 
   // The unit guards in tests/unit/business-segments.test.ts only scan the data
@@ -332,6 +314,9 @@ test.describe("Homepage hand-off to /negocios", () => {
   // protection at all. These scan what the visitor actually receives, so both
   // sources of copy plus the structured data are covered.
   test.describe("rendered copy guards", () => {
+    // innerText skips what the scroll reveal still hides, so read the still page.
+    test.use({ contextOptions: { reducedMotion: "reduce" } });
+
     const VOSEO_PATTERN = /contás|querés|tenés|podés|hacé|escribinos|\bvos\b/i;
     // Currency can lead as well as trail the amount. Matching only the
     // trailing form let "Desde USD 25 por unidad" through a mutation check,

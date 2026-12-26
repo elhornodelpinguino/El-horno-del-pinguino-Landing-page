@@ -1,0 +1,16 @@
+---
+const photos = [
+  { file: "foto-frutos", name: "Frutos rojos", alt: "frutos rojos" },
+  { file: "foto-maracuya", name: "Maracuyá", alt: "maracuyá" },
+  { file: "foto-oreo", name: "Oreo", alt: "Oreo" },
+];
+---
+<section class="fotos" aria-labelledby="t6">
+  <h2 id="t6">Las de verdad</h2>
+  <p>Las minitortas de arriba son recreaciones en 3D. Estas son nuestras fotos, con su envase.</p>
+  <div class="fila">
+    {photos.map((photo) => (
+      <figure><img src={`/home/${photo.file}.webp`} width="800" height="640" alt={`Foto de la minitorta de ${photo.alt} en su envase transparente`} loading="lazy" /><figcaption>{photo.name}</figcaption></figure>
+    ))}
+  </div>
+</section>

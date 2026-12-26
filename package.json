@@ -31,7 +31,7 @@
     "@astrojs/sitemap": "3.7.3",
     "@playwright/test": "^1.52.0",
     "typescript": "6.0.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "overrides": {
     "js-yaml": "^4.3.1",

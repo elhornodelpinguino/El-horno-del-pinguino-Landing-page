@@ -1,14 +1,19 @@
 ---
-import BaseLayout from "~/layouts/BaseLayout.astro";
+import SceneLayout from "~/layouts/SceneLayout.astro";
 import BusinessEditorialGallery from "~/components/BusinessEditorialGallery.astro";
 import BusinessProductShowcase from "~/components/BusinessProductShowcase.astro";
 import BusinessSegmentRow from "~/components/BusinessSegmentRow.astro";
-import Contact from "~/components/Contact.astro";
+import HomeFooter from "~/components/HomeFooter.astro";
+import HomeSymbols from "~/components/HomeSymbols.astro";
+import Logo from "~/components/Logo.astro";
+import StickyWhatsApp from "~/components/StickyWhatsApp.astro";
+import Word from "~/components/Word.astro";
 import { BUSINESS_STEP_EVIDENCE } from "~/lib/business-media";
 import { BUSINESS_SEGMENTS } from "~/lib/business-segments";
 import { SITE, whatsappLink } from "~/lib/config";
 import { localBusinessSchema } from "~/lib/schema";
 import { loadSiteContent } from "~/lib/site-content";
+import "~/styles/negocios.css";
 
 // /negocios must still render with the backend asleep: `loadSiteContent`
 // never throws and falls back to the built-in site values. Runs first so
@@ -33,176 +38,106 @@ const steps = [
   { title: "Horneamos por encargo", copy: "Preparamos tu pedido fresco, en el formato acordado, listo para entregar." },
   { title: "Coordinamos la entrega", copy: "Confirmamos contigo el punto y la hora de entrega por WhatsApp." },
 ];
+
+// Columns of donuts that grow with the order: the price section draws "volume" without quoting a figure.
+const DONUTS = ["rosa", "crema", "turquesa", "choco"];
+const columns = [1, 2, 3, 4, 5];
 ---
 
-<BaseLayout
-  title={title}
-  description={description}
-  canonicalUrl={canonicalUrl}
-  jsonLd={jsonLd}
->
-  <main class="negocios">
-    <!-- §1 Identity header + §2 Proof line: one shared entrance root -->
-    <header class="on-brand negocios-hero relative pt-32 pb-16 sm:pt-40 sm:pb-24">
-      <img
-        data-negocios-anim="hero-image"
-        class="negocios-hero-media"
-        src="/b2b-hero-volume.webp"
-        srcset="/b2b-hero-volume-sm.webp 960w, /b2b-hero-volume.webp 1600w"
-        sizes="100vw"
-        alt="Cajas abiertas con minidonas decoradas dispuestas en varias filas."
-        width="1600"
-        height="900"
-        loading="eager"
-        decoding="async"
-      />
-      <div class="section relative z-10 mx-auto max-w-3xl text-center">
-        <img
-          src="/logo-horizontal.svg"
-          alt="El Horno del Pingüino"
-          class="negocios-hero-logo mx-auto h-10 w-auto object-contain"
-          width="160"
-          height="40"
-          loading="eager"
-        />
-        <span data-negocios-anim="eyebrow" class="n-eyebrow mt-8 text-ink-role-accent">
-          Para negocios en Loja
-        </span>
-        <h1 data-negocios-anim="heading" class="n-display mt-5 text-ink-role-brand">
-          Postres artesanales para tu vitrina, tu evento y tu equipo.
+<SceneLayout title={title} description={description} canonicalUrl={canonicalUrl} jsonLd={jsonLd} themeColor="#FFB81C">
+  <HomeSymbols />
+  <a class="skip" href="#como-trabajamos">Saltar al contenido</a>
+  <main class="neg">
+    {/* One donut becomes twelve, then forty-eight: src/scripts/negocios.js draws them on the
+        canvas. Without JS or motion the single donut stays as a complete poster. */}
+    <div class="stage" id="inicio">
+      <div class="nav nav-real">
+        <a class="mark" href="/" aria-label={`${SITE.name}, ir a la página principal`}><Logo /></a>
+        <nav aria-label="Principal">
+          <a class="wide" href="#como-trabajamos">Cómo trabajamos</a>
+          <a href="#tu-negocio">Tu negocio</a>
+          <a class="wide" href="#trabajos">Trabajos</a>
+          <a class="wide" href="#productos">Productos</a>
+          <a class="wide" href="#precio">Precio</a>
+          <a href="/">Para casa</a>
+          <a class="nav-cta" href={introLink} target="_blank" rel="noopener" data-whatsapp-context="business-intro">Cotizar por WhatsApp</a>
+        </nav>
+      </div>
+      <div class="scene">
+        <h1>
+          <span class="sr">Para negocios en Loja: postres artesanales para tu vitrina, tu evento y tu equipo.</span>
+          <span class="tu" aria-hidden="true">Para negocios en Loja</span>
+          <span class="line" aria-hidden="true">Postres artesanales <br />para tu vitrina, <br />tu evento y tu equipo.</span>
         </h1>
-        <div data-negocios-anim="rule" class="negocios-rule mx-auto my-8" aria-hidden="true"></div>
-        <p data-negocios-anim="lead" class="mx-auto max-w-[54ch] text-lg leading-relaxed text-ink-role/90">
-          Gracias por la conversación. Aquí tienes, por escrito, cómo trabajamos con cada tipo de
-          negocio, para que lo revises con calma y confirmes por WhatsApp cuando quieras.
-        </p>
-        <div data-negocios-anim="cta" class="mt-10">
-          <a href={introLink} target="_blank" rel="noopener" data-whatsapp-context="business-intro" class="n-cta">
-            Cuéntanos qué necesitas
-            <svg class="n-cta-arrow h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-          </a>
+        <Word text="¿CUÁNTAS?" em={5.793} top={1} class="w0" />
+        <Word text="12" em={1.089} class="step s12" />
+        <Word text="48" em={1.332} class="step s48" />
+        <Word text="TÚ DICES" em={4.375} top={1} class="step sfin" />
+        <div class="una"><img src="/home/mini-rosa.webp" width="800" height="655" alt="" fetchpriority="high" /></div>
+        <canvas class="docenas" aria-hidden="true"></canvas>
+        <div class="foot">
+          <a class="cta" href={introLink} target="_blank" rel="noopener" data-whatsapp-context="business-intro"><svg aria-hidden="true"><use href="#i-chat"></use></svg>Cuéntanos qué necesitas</a>
         </div>
       </div>
-    </header>
+    </div>
 
-    {/* §2 Proof band. The two sanctioned figures were 14px inline text — the
-        strongest commercial asset on the page, set smaller than the body copy.
-        Full-bleed magenta with oversized orange numerals makes them the first
-        thing a buyer registers after the headline. The string "+120 pedidos
-        entregados" stays contiguous in the text flow so the copy guard and the
-        proof e2e assertion still read it as one phrase. */}
-    <section class="on-brand n-band-magenta py-14 sm:py-20" aria-label="Nuestros números">
-      <div class="section">
-        <div data-stat="proof" class="n-stat-grid mx-auto max-w-4xl">
-          <div data-negocios-anim="stat">
-            <span class="n-stat-figure">+120</span>
-            <span class="n-stat-label">pedidos entregados</span>
-          </div>
-          <div class="negocios-stat-penguin" aria-hidden="true"></div>
-          <div data-negocios-anim="stat">
-            <span class="n-stat-figure">3</span>
-            <span class="n-stat-label">años horneando en Loja</span>
-          </div>
-        </div>
+    <section class="numeros" aria-label="Nuestros números">
+      <div data-stat="proof">
+        <p><b data-count="120">+120</b> <span>pedidos entregados</span></p>
+        <img src="/penguin-chef-smartphone-transparent.webp" width="256" height="256" alt="" loading="lazy" />
+        <p><b data-count="3">3</b> <span>años horneando en Loja</span></p>
       </div>
     </section>
 
-    <!-- §3 How we work — the only orange on this page lives in the step numerals -->
-    <section id="como-trabajamos" aria-labelledby="negocios-how-heading" class="flow-section py-16 sm:py-24">
-      <div class="section">
-        <span class="n-eyebrow text-ink-role-accent">Cómo trabajamos</span>
-        <h2 id="negocios-how-heading" class="n-h2 mt-3 max-w-[18ch] text-ink-role-brand">
-          Del primer mensaje a la entrega, en 4 pasos
-        </h2>
-      </div>
-      <ol class="section mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          steps.map((step, index) => (
-            <li data-negocios-anim="step" class:list={["negocios-step border-t border-horno-magenta/15 pt-5", BUSINESS_STEP_EVIDENCE.find((item) => item.step === index + 1) && "negocios-step--evidence"]}>
-              <span class="negocios-step-number" aria-hidden="true">{index + 1}</span>
-              <div class="negocios-step-copy">
-                <h3 class="mt-2 font-display text-lg text-ink-role-brand">{step.title}</h3>
-                <p class="mt-2 leading-relaxed text-ink-role/90">{step.copy}</p>
-              </div>
-              {BUSINESS_STEP_EVIDENCE.filter((item) => item.step === index + 1).map((evidence) => (
-                <figure class="negocios-step-media">
-                  <img
-                    src={evidence.src}
-                    srcset={evidence.srcset}
-                    sizes={evidence.sizes}
-                    alt={evidence.alt}
-                    width={evidence.width}
-                    height={evidence.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption>{evidence.label}</figcaption>
-                </figure>
-              ))}
-            </li>
-          ))
-        }
+    <section id="como-trabajamos" class="como" aria-labelledby="n-como">
+      <h2 class="big" id="n-como">Del primer mensaje a la entrega, en 4 pasos</h2>
+      <p class="lead">Gracias por la conversación. Aquí tienes, por escrito, cómo trabajamos con cada tipo de negocio, para que lo revises con calma y confirmes por WhatsApp cuando quieras.</p>
+      <ol>
+        {steps.map((step, index) => (
+          <li>
+            <b aria-hidden="true">{index + 1}</b>
+            <div><h3>{step.title}</h3><p>{step.copy}</p></div>
+            {BUSINESS_STEP_EVIDENCE.filter((item) => item.step === index + 1).map((evidence) => (
+              <figure class="negocios-step-media">
+                <img src={evidence.src} srcset={evidence.srcset} sizes={evidence.sizes} alt={evidence.alt} width={evidence.width} height={evidence.height} loading="lazy" decoding="async" />
+                <figcaption>{evidence.label}</figcaption>
+              </figure>
+            ))}
+          </li>
+        ))}
       </ol>
     </section>
 
-    <!-- §4 Segment ledger — the signature element: one continuous ruled table -->
-    <section id="tu-negocio" aria-labelledby="negocios-ledger-heading" class="flow-section py-16 sm:py-24">
-      <div class="section">
-        <span class="n-eyebrow text-ink-role-accent">Elige tu tipo de negocio</span>
-        <h2 id="negocios-ledger-heading" class="n-h2 mt-3 max-w-[16ch] text-ink-role-brand">
-          Una propuesta para cada negocio
-        </h2>
-      </div>
-      <div class="section negocios-ledger mt-12">
-        {BUSINESS_SEGMENTS.map((segment) => <BusinessSegmentRow segment={segment} />)}
-      </div>
+    <section id="tu-negocio" class="tipos" aria-labelledby="n-tipos">
+      <h2 class="big" id="n-tipos">Una propuesta para cada negocio</h2>
+      {BUSINESS_SEGMENTS.map((segment) => <BusinessSegmentRow segment={segment} />)}
     </section>
 
-    <!-- §5 Editorial proof: static, comparative, and fully visible. -->
     <BusinessEditorialGallery />
-
-    <!-- §6 Product line — two visual format blocks, no invented context. -->
     <BusinessProductShowcase />
 
-    <!-- §7 Volume framing — price scales with volume/frequency, zero figures -->
-    <section id="precio" aria-labelledby="negocios-volume-heading" class="py-16 sm:py-24">
-      <div class="section grid gap-6 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-end">
-        <div>
-          <span class="n-eyebrow text-ink-role-accent">Sobre el precio</span>
-          <h2 id="negocios-volume-heading" class="n-h2 mt-3 text-ink-role-brand">
-            El precio se ajusta a tu volumen
-          </h2>
-        </div>
-        <p class="max-w-[46ch] text-lg leading-relaxed text-ink-role/90">
-          Mientras más pides y más seguido, mejor es el precio por unidad. Lo calculamos con tus
-          cantidades y tus fechas.
-        </p>
+    <section id="precio" class="precio" aria-labelledby="n-precio">
+      <div>
+        <h2 class="big" id="n-precio">El precio se ajusta a tu volumen</h2>
+        <p class="lead">Mientras más pides y más seguido, mejor es el precio por unidad. Lo calculamos con tus cantidades y tus fechas.</p>
+      </div>
+      <div class="pilas" aria-hidden="true">
+        {columns.map((height) => <span>{Array.from({ length: height }, (_, i) => <img src={`/home/mini-${DONUTS[(height + i) % 4]}.webp`} width="800" height="655" alt="" loading="lazy" />)}</span>)}
       </div>
     </section>
 
-    <!-- §8 Closing CTA -->
-    <section class="on-brand negocios-closing py-20 sm:py-28">
-      <div class="section mx-auto max-w-3xl text-center">
-        <div class="penguin-bob negocios-closing-penguin" aria-hidden="true"></div>
-        <h2 data-negocios-anim="closing" class="n-h2 text-horno-cream">
-          Cuéntanos cantidades y fechas, y te armamos la propuesta.
-        </h2>
-        <div data-negocios-anim="closing" class="mt-10">
-            <a href={closingLink} target="_blank" rel="noopener" data-whatsapp-context="business-closing" class="n-cta">
-            Escribir por WhatsApp
-            <svg class="n-cta-arrow h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
-          </a>
-        </div>
+    <section class="cierre" aria-labelledby="n-cierre">
+      <div>
+        <h2 class="big" id="n-cierre">Cuéntanos cantidades y fechas, y te armamos la propuesta.</h2>
+        <a class="cta" href={closingLink} target="_blank" rel="noopener" data-whatsapp-context="business-closing"><svg aria-hidden="true"><use href="#i-chat"></use></svg>Escribir por WhatsApp</a>
       </div>
+      <img src="/penguin-chef-clipboard-transparent.webp" width="256" height="256" alt="" loading="lazy" />
     </section>
   </main>
-  <Contact whatsappContext="business-closing" />
+  <StickyWhatsApp message={introMessage} context="business-intro" until=".cierre" />
+  <HomeFooter whatsappContext="business-closing" />
 
   <script>
-    import "~/scripts/negocios-animation.js";
+    import "~/scripts/negocios.js";
   </script>
-</BaseLayout>
+</SceneLayout>

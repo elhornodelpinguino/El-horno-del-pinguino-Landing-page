@@ -44,13 +44,19 @@ describe("404 page", () => {
   });
 });
 
-describe("BaseLayout head", () => {
-  const layout = read("src/layouts/BaseLayout.astro");
+describe("shared head", () => {
+  const head = read("src/components/SiteHead.astro");
 
   it("renders canonical and og:url only through buildHeadSeo", () => {
-    expect(layout).toMatch(/buildHeadSeo/);
-    expect(layout).toMatch(/seo\.canonical && /);
-    expect(layout).toMatch(/seo\.ogUrl && /);
-    expect(layout).toMatch(/seo\.robots && /);
+    expect(head).toMatch(/buildHeadSeo/);
+    expect(head).toMatch(/seo\.canonical && /);
+    expect(head).toMatch(/seo\.ogUrl && /);
+    expect(head).toMatch(/seo\.robots && /);
+  });
+
+  it.each(["BaseLayout", "SceneLayout"])("%s takes every head tag from it", (name) => {
+    const layout = read(`src/layouts/${name}.astro`);
+    expect(layout).toMatch(/<SiteHead \{\.\.\.props\} \/>/);
+    expect(layout).not.toMatch(/<title|<meta|rel="canonical"/);
   });
 });

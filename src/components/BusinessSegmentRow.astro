@@ -7,60 +7,18 @@ interface Props {
 }
 
 const { segment } = Astro.props;
-const hasMedia = Boolean(segment.media);
 const ctaHref = segmentWhatsappLink(segment);
-
-// The title was `text-xl sm:text-2xl`, which on mobile put a segment heading
-// (20px) a hair above the process-step headings (18px) — same heading level,
-// indistinguishable sizes, no hierarchy. A segment is this page's main pitch
-// unit, so it holds 24px at every width: a 1.33 step instead of 1.11.
-//
-// Note this lives in the frontmatter, not the template: Astro emits HTML
-// comments to the built page, so design rationale written as `<!-- -->` would
-// ship to every visitor.
+const PENGUINS = { cafeterias: "coffee", colegios: "student", clubes: "chef-delivery-box", empresas: "business" };
 ---
-
-<div
-  data-negocios-segment={segment.slug}
-  class:list={[
-    "negocios-row",
-    hasMedia ? "negocios-row--media" : "negocios-row--text",
-  ]}
->
-  <div class="negocios-row-copy">
-    <h3 class="font-display text-2xl text-ink-role-brand">{segment.title}</h3>
-    <p class="mt-2 max-w-[42ch] leading-relaxed text-ink-role/90">{segment.lead}</p>
-    <div class:list={["negocios-row-penguin", `negocios-row-penguin--${segment.slug}`]} aria-hidden="true"></div>
+<article data-negocios-segment={segment.slug} class={`seg seg-${segment.slug}`}>
+  <div class="seg-txt">
+    <h3 class="big">{segment.title}</h3>
+    <p class="lead">{segment.lead}</p>
+    <ul>{segment.bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+    <a class="cta" href={ctaHref} target="_blank" rel="noopener" data-whatsapp-context="business-intro" aria-label={`${segment.ctaLabel}: ${segment.title}`}><svg aria-hidden="true"><use href="#i-chat"></use></svg>{segment.ctaLabel}</a>
   </div>
-
-  <div class="negocios-row-details">
-    <ul class="negocios-bullet-list">
-      {segment.bullets.map((bullet) => <li class="negocios-bullet">{bullet}</li>)}
-    </ul>
-    <a
-      href={ctaHref}
-      target="_blank"
-      rel="noopener"
-      data-whatsapp-context="business-intro"
-      class="btn-primary negocios-row-cta"
-    >
-      {segment.ctaLabel}
-    </a>
-  </div>
-
-  {
-    hasMedia && segment.media && (
-      <figure class="negocios-row-figure">
-        <img
-          src={segment.media.src}
-          srcset={segment.media.srcset}
-          sizes={segment.media.sizes}
-          alt={segment.media.alt}
-          width={segment.media.width}
-          height={segment.media.height}
-          loading="lazy"
-        />
-      </figure>
-    )
-  }
-</div>
+  <figure>
+    <img src={segment.media.src} srcset={segment.media.srcset} sizes={segment.media.sizes} alt={segment.media.alt} width={segment.media.width} height={segment.media.height} loading="lazy" />
+    <span class={`seg-pingu`} style={`--art:url(/penguin-${PENGUINS[segment.slug]}-transparent.webp)`} aria-hidden="true"></span>
+  </figure>
+</article>

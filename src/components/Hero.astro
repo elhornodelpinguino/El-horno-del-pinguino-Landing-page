@@ -1,62 +1,81 @@
 ---
 import { SITE, whatsappLink } from "~/lib/config";
+import Logo from "./Logo.astro";
+import NavPaint from "./NavPaint.astro";
+import WhatsAppCta from "./WhatsAppCta.astro";
+import Word from "./Word.astro";
 
-const name = SITE.name;
-const orderMessage = `¡Hola, ${name}! Vi su web y quiero pedir. ¿Me pasan sabores, tamaños y precios?`;
+// Three scenes, one per signature flavour. Without JS, video decoding or
+// motion they stack as three complete posters; with them, src/scripts/home.js
+// pins the stage and the scroll drives each film.
+const hello = `¡Hola, ${SITE.name}! Se me antojó una minitorta de`;
 ---
-
-<header class="hero-shell relative overflow-hidden pt-28 pb-20 sm:pt-32 sm:pb-28">
-  <div class="section relative z-10 mt-4 grid items-center gap-12 lg:mt-6 lg:grid-cols-[1.03fr_0.97fr]">
-    <div class="max-w-2xl">
-      <span data-hero-anim="eyebrow" class="eyebrow rounded-full bg-surface-raised/70 px-4 py-2 shadow-card max-sm:tracking-[0.14em]">Repostería artesanal en Loja</span>
-      <h1 data-hero-anim="heading" class="display-hero mt-4 text-ink-role-brand">
-        <span class="text-ink-role-warm">Tu antojo</span>, a&nbsp;un mensaje de distancia.
-      </h1>
-      <div data-hero-anim="accent" class="my-6 h-1.5 w-20 rounded-full bg-horno-orange" aria-hidden="true"></div>
-      <p data-hero-anim="copy" class="mb-8 max-w-xl text-lg leading-relaxed text-ink-role-brand/90">
-        Minitortas y minidonas de frutos rojos, maracuyá y Oreo. Escríbenos por WhatsApp: te respondemos el mismo día y coordinamos la entrega en Loja.
-      </p>
-
-      <div data-hero-anim="actions" class="hero-actions">
-        <div class="hero-actions-main">
-          <a href={whatsappLink(orderMessage)} target="_blank" rel="noopener" data-whatsapp-context="consumer" data-magnetic class="btn-primary">
-            <svg viewBox="0 0 32 32" class="h-6 w-6" aria-hidden="true">
-              <circle cx="16" cy="16" r="15" fill="#25D366" />
-              <path fill="#fff" d="M16.04 7.15a8.64 8.64 0 0 0-7.38 13.12l-.93 3.43 3.51-.92a8.65 8.65 0 1 0 4.8-15.63Zm0 15.77a7.1 7.1 0 0 1-3.62-.99l-.26-.15-2.08.54.56-2.02-.17-.27a7.11 7.11 0 1 1 5.57 2.89Zm3.9-5.32c-.21-.11-1.27-.63-1.47-.7-.2-.07-.34-.11-.49.11-.14.21-.56.7-.69.84-.13.14-.25.16-.46.05-.21-.11-.9-.33-1.72-1.06-.64-.57-1.07-1.27-1.2-1.49-.13-.21-.01-.33.1-.44.1-.1.21-.25.32-.38.11-.13.14-.21.21-.36.07-.14.04-.27-.02-.38-.05-.11-.49-1.18-.67-1.62-.18-.43-.36-.37-.49-.38h-.42c-.14 0-.38.05-.58.27-.2.21-.76.74-.76 1.81s.78 2.1.89 2.25c.11.14 1.53 2.34 3.71 3.28.52.22.92.36 1.23.46.52.17.99.14 1.36.09.41-.06 1.27-.52 1.45-1.02.18-.5.18-.94.13-1.02-.05-.09-.2-.14-.41-.25Z" />
-            </svg>
-            Pedir por WhatsApp
-          </a>
-          <a href="#sabores" class="btn-secondary">Ver los sabores</a>
-        </div>
-      </div>
-
-      <ul class="mt-10 flex max-w-xl flex-col gap-3 text-sm font-medium text-ink-role-brand/90 sm:flex-row sm:flex-wrap sm:gap-x-6">
-        <li data-hero-anim="badge" class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 flex-shrink-0 text-ink-role-accent" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-          +120 pedidos entregados
-        </li>
-        <li data-hero-anim="badge" class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 flex-shrink-0 text-ink-role-accent" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-          Horneado por encargo
-        </li>
-        <li data-hero-anim="badge" class="flex items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 flex-shrink-0 text-ink-role-accent" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-          Entrega coordinada en Loja
-        </li>
-      </ul>
-    </div>
-
-    <div class="relative flex min-h-[360px] items-center justify-center lg:min-h-[500px]">
-      <div class="hero-card" aria-hidden="true">
-        <div class="hero-card-grid"></div>
-        <div class="penguin-sprite" aria-hidden="true"></div>
-        <div class="order-ticket order-ticket-top">Sale del horno</div>
-        <div class="order-ticket order-ticket-bottom">Porción individual</div>
-      </div>
-    </div>
+<div class="stage" id="inicio" data-active="0">
+  <div class="nav nav-real">
+    <a class="mark" href="#inicio" aria-label={`${SITE.name}, ir al inicio`}><Logo /></a>
+    <nav aria-label="Principal">
+      <a href="#frutos-rojos" data-go="1">Sabores</a>
+      <a href="#catalogo">Catálogo</a>
+      <a class="wide" href="#preguntas">Preguntas</a>
+      <a class="wide" href="/negocios/">Negocios</a>
+      <a class="nav-cta" href={whatsappLink(`¡Hola, ${SITE.name}! Vi su web y quiero pedir. ¿Me pasan sabores, tamaños y precios?`)} target="_blank" rel="noopener" data-whatsapp-context="consumer">Pedir por WhatsApp</a>
+    </nav>
   </div>
-</header>
 
-<script>
-  import "~/scripts/hero-animation.js";
-</script>
+  <section class="layer l3 hook" id="oreo" tabindex="-1" aria-labelledby="t1">
+    <NavPaint />
+    <div class="scene">
+      <h1 id="t1">
+        <span class="sr">Minitortas y minidonas artesanales en Loja. Tu antojo, a un mensaje de distancia.</span>
+        <span class="tu" aria-hidden="true">Tu</span>
+        <Word text="ANTOJO" em={4.064} class="w0" />
+        <span class="line a" aria-hidden="true">a un mensaje <br />de distancia</span>
+      </h1>
+      <Word text="ABRE" em={2.61} class="step w1" />
+      <Word text="CRAC" em={2.676} class="step w2" />
+      <Word text="CREMA" em={3.458} class="step w3" />
+      <h2><span class="sr">Oreo. Crema, galleta y más galleta.</span>
+        <Word text="OREO" em={2.669} class="step w4" />
+        <span class="line b" aria-hidden="true">Crema, galleta <br />y más galleta.</span>
+      </h2>
+      <div class="cake"><div class="film"><img src="/home/oreo.webp" width="1080" height="1080" alt="Recreación 3D: una galleta de chocolate con el pingüino de la marca se abre, se rompe y se convierte en la minitorta de Oreo" fetchpriority="high" /><canvas aria-hidden="true"></canvas></div></div>
+      <div class="foot">
+        <p>Minitortas y minidonas. Escríbenos y coordinamos la entrega en Loja.</p>
+        <WhatsAppCta message={`${hello} Oreo.`} />
+      </div>
+    </div>
+  </section>
+
+  <section class="layer l1" id="frutos-rojos" aria-labelledby="t2">
+    <NavPaint />
+    <div class="scene">
+      <Word text="ROJO" em={2.637} class="step w1" />
+      <Word text="JUGO" em={2.659} class="step w2" />
+      <h2 id="t2">
+        <span class="sr">Frutos rojos: fresa, mora y arándano.</span>
+        <Word text="FRUTOS" em={3.925} class="w4" />
+        <span class="line" aria-hidden="true">rojos: fresa, <br />mora y arándano</span>
+      </h2>
+      <div class="cake"><div class="film"><img src="/home/frutos.webp" width="1080" height="1080" alt="Recreación 3D: una fresa gigante se abre en láminas y se convierte en la minitorta de frutos rojos: fresas, arándanos y mora sobre cobertura brillante, crema y base de galleta" /><canvas aria-hidden="true"></canvas></div></div>
+      <div class="foot"><WhatsAppCta message={`${hello} frutos rojos.`} /></div>
+    </div>
+  </section>
+
+  <section class="layer l2" id="maracuya" aria-labelledby="t3">
+    <NavPaint />
+    <div class="scene">
+      <Word text="ÁCIDO" em={3.013} top={1} class="step w1" />
+      <Word text="JUGO" em={2.659} class="step w2" />
+      <h2 id="t3">
+        <span class="sr">Maracuyá. Dulce arriba, ácido abajo.</span>
+        <Word text="MARACUYÁ" em={5.626} top={1} class="w4" />
+        <span class="line" aria-hidden="true">Dulce arriba, <br />ácido abajo.</span>
+      </h2>
+      <div class="cake"><div class="film"><img src="/home/maracuya.webp" width="1080" height="1080" alt="Recreación 3D: un maracuyá se parte, suelta la pulpa y se convierte en la minitorta de maracuyá: crema amarilla y base de galleta" /><canvas aria-hidden="true"></canvas></div></div>
+      <div class="foot"><WhatsAppCta message={`${hello} maracuyá.`} /></div>
+    </div>
+  </section>
+
+  <svg class="glaze" aria-hidden="true" focusable="false"></svg>
+  <div class="pingu" aria-hidden="true"><div class="hop"><div class="sprite"></div></div></div>
+</div>

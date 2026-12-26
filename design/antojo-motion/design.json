@@ -1,0 +1,11 @@
+{
+  "title": "El Horno del Pingüino: landing con movimiento",
+  "brief": "Opciones de landing animada con identidad propia, contraste real y una escena protagonista",
+  "feature": "odd/tasks/antojo-motion.md",
+  "artboards": [
+    { "file": "01-glaseado.html", "title": "Glaseado", "tradeoff": "Pop y directo, un solo archivo (1,6 MB). Los tres sabores son recreaciones 3D; las fotos reales van debajo", "width": 1440, "height": 900 },
+    { "file": "02-galleta/index.html", "title": "De la galleta al cheesecake", "tradeoff": "Película 3D muy memorable; pesa más (7 MB en computadora, 5 MB en celular) y necesita servidor", "width": 1440, "height": 900 },
+    { "file": "03-vitrina/index.html", "title": "La vitrina de noche", "tradeoff": "Fotos reales enteras, sin recortes, y el logo como letrero; liviana (1,2 MB). Muestra tortas enteras y la marca se vende como formato mini: lo confirma la dueña", "width": 1440, "height": 900 },
+    { "file": "04-antojo/index.html", "title": "La galleta y el glaseado", "tradeoff": "Combina la película de la 02 con la base de la 01; pesa más que la 01 por la película", "width": 1440, "height": 900 }
+  ]
+}

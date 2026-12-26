@@ -1,0 +1,20 @@
+---
+import { SITE, whatsappLink, instagramLink, tiktokLink } from "~/lib/config";
+import Logo from "./Logo.astro";
+interface Props {
+  /** Analytics context of the WhatsApp link: the funnel of the page this footer closes. */
+  whatsappContext?: "consumer" | "business-closing";
+}
+const { whatsappContext = "consumer" } = Astro.props;
+const other = whatsappContext === "consumer" ? { href: "/negocios/", label: "Para negocios" } : { href: "/", label: "Para casa" };
+---
+<footer class="end" id="contacto">
+  <span class="mark" role="img" aria-label={SITE.name}><Logo /></span>
+  <ul>
+    <li><a href={whatsappLink(`¡Hola, ${SITE.name}! Vengo desde su web.`)} target="_blank" rel="noopener" data-whatsapp-context={whatsappContext}>WhatsApp +{SITE.whatsapp}</a></li>
+    <li><a href={instagramLink()} target="_blank" rel="noopener">Instagram</a></li>
+    <li><a href={tiktokLink()} target="_blank" rel="noopener">TikTok</a></li>
+    <li><a href={other.href}>{other.label}</a></li>
+  </ul>
+  <span>© {new Date().getFullYear()} {SITE.name} · {SITE.location}</span>
+</footer>

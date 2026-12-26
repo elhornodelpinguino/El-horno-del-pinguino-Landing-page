@@ -8,7 +8,6 @@ import { contrastRatio } from "./brand-contrast.test";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-const css = read("src/styles/global.css");
 
 const brand = (tailwindConfig as { theme: { extend: { colors: { horno: Record<string, string> } } } })
   .theme.extend.colors.horno;
@@ -22,71 +21,22 @@ const toHex = ([r, g, b]: Rgb) =>
 const blend = (fg: Rgb, alpha: number, bg: Rgb): Rgb =>
   fg.map((c, i) => c * alpha + bg[i] * (1 - alpha)) as Rgb;
 
-/** Declarations of the first rule that starts with `selector {`. */
-function rule(selector: string): string {
-  const start = css.indexOf(`\n${selector} {`);
-  if (start === -1) throw new Error(`${selector} not found in global.css`);
-  return css.slice(start, css.indexOf("}", start));
-}
+// The contrast of the home and /negocios palette is in brand-contrast.test.ts.
+describe("accessible names", () => {
+  // WCAG 2.5.3: someone who speaks the visible label must hit the control.
+  it("start with the visible text wherever an aria-label replaces it", () => {
+    const card = read("src/components/ProductCard.astro");
+    expect(card).toMatch(/class="order-one"[^>]*aria-label=\{`Pedir \$\{product\.name\}`\}>Pedir<\/a>/);
 
-function themeVars(selector: string): Record<string, string> {
-  const start = css.indexOf(`\n${selector} {`);
-  const body = css.slice(start, css.indexOf("}", start));
-  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
-}
-
-describe("/negocios text contrast", () => {
-  it(".n-stat-label clears AA over both magenta bands", () => {
-    const m = rule(".n-stat-label").match(/color:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
-    expect(m, "n-stat-label colour").not.toBeNull();
-    const ink: Rgb = [Number(m![1]), Number(m![2]), Number(m![3])];
-    const alpha = Number(m![4]);
-    for (const band of [brand.magenta, brand.magentaDeep]) {
-      const painted = toHex(blend(ink, alpha, hex(band)));
-      expect(contrastRatio(painted, band), `over ${band}`).toBeGreaterThanOrEqual(AA_NORMAL);
-    }
-  });
-
-  it("step figcaptions clear AA on every light and dark surface", () => {
-    const m = rule(".negocios-step-media figcaption").match(/color-mix\(in srgb,\s*var\((--[\w-]+)\)\s*(\d+)%,\s*transparent\)/);
-    expect(m, "figcaption colour").not.toBeNull();
-    const inkVar = m![1];
-    const alpha = Number(m![2]) / 100;
-    for (const selector of [":root", 'html[data-theme="dark"]']) {
-      const vars = themeVars(selector);
-      for (const surface of ["--surface", "--surface-alt", "--surface-soft", "--surface-raised"]) {
-        const painted = toHex(blend(hex(vars[inkVar]), alpha, hex(vars[surface])));
-        expect(contrastRatio(painted, vars[surface]), `${selector} ${surface}`).toBeGreaterThanOrEqual(AA_NORMAL);
-      }
-    }
+    const row = read("src/components/BusinessSegmentRow.astro");
+    expect(row).toMatch(/aria-label=\{`\$\{segment\.ctaLabel\}: \$\{segment\.title\}`\}>.*\{segment\.ctaLabel\}<\/a>/);
   });
 });
 
-describe("flavour showcase", () => {
-  const showcase = read("src/components/FlavourShowcase.astro");
-
-  // `opacity` on the whole card also fades the white CTA label and its
-  // magenta fill; axe then reports ~4.2:1. The recede effect moves to the
-  // photo, where no text lives.
-  it("does not fade inactive cards as a whole, so the CTA keeps full contrast", () => {
-    expect(rule(".flavour-card")).not.toMatch(/\bopacity:\s*0?\.\d+/);
-    expect(css).toMatch(/\.flavour-card:not\(\[data-coverflow-position="active"\]\)\s+\.flavour-card-media/);
-  });
-
+describe("404 page buttons", () => {
   it("white CTA text on the brand magenta clears AA", () => {
     expect(contrastRatio("#ffffff", brand.magenta)).toBeGreaterThanOrEqual(AA_NORMAL);
     expect(contrastRatio("#ffffff", brand.magentaDeep)).toBeGreaterThanOrEqual(AA_NORMAL);
-  });
-
-  it("the CTA accessible name starts with its visible text (WCAG 2.5.3)", () => {
-    const label = showcase.match(/class="flavour-card-cta"\s+aria-label=\{`([^`]*)`\}/)?.[1];
-    expect(label).toBeDefined();
-    expect(label!.startsWith("Pedir este sabor")).toBe(true);
-    expect(showcase).toMatch(/>\s*Pedir este sabor\s*<span aria-hidden="true">/);
-  });
-
-  it("does not force role=group onto <article> (invalid ARIA role)", () => {
-    expect(showcase).not.toMatch(/role="group"/);
   });
 });
 
@@ -99,7 +49,7 @@ describe("footer and heading structure", () => {
   });
 
   // The copyright line (cream/50) scored 2.98:1 and "Síguenos" (cream/60)
-  // 3.72:1 on the deep magenta; the footer now shows on /negocios and the 404.
+  // 3.72:1 on the deep magenta. This footer is the 404 page's now.
   it("footer text, whatever its opacity, clears AA over the deep magenta", () => {
     const cream = hex(brand.cream);
     const deep = hex(brand.magentaDeep);
@@ -117,19 +67,21 @@ describe("footer and heading structure", () => {
     expect(logo).toMatch(/\bheight="40"/);
   });
 
-  it.each(["src/pages/index.astro", "src/pages/negocios.astro", "src/pages/404.astro"])(
-    "%s renders the footer as a top-level landmark, outside <main>",
-    (file) => {
-      const page = read(file);
-      expect(page).toMatch(/<Contact\b[^>]*\/>/);
-      expect(page.indexOf("<Contact")).toBeGreaterThan(page.indexOf("</main>"));
-    },
-  );
+  it.each([
+    ["src/pages/index.astro", "HomeFooter"],
+    ["src/pages/negocios.astro", "HomeFooter"],
+    ["src/pages/404.astro", "Contact"],
+  ])("%s renders the footer as a top-level landmark, outside <main>", (file, footer) => {
+    const page = read(file);
+    expect(read(`src/components/${footer}.astro`)).toMatch(/<footer\b/);
+    expect(page).toMatch(new RegExp(`<${footer}\\b[^>]*/>`));
+    expect(page.indexOf(`<${footer}`)).toBeGreaterThan(page.indexOf("</main>"));
+  });
 });
 
 describe("internal links", () => {
   it("point to /negocios/ (the canonical form), not the redirecting /negocios", () => {
-    for (const file of ["src/components/SiteHeader.astro", "src/components/BusinessBridge.astro"]) {
+    for (const file of ["SiteHeader", "Hero", "HomeFooter", "BusinessBridge"].map((name) => `src/components/${name}.astro`)) {
       expect(read(file), file).not.toMatch(/href[:=]\s*["{]?"\/negocios"/);
       expect(read(file), file).toMatch(/\/negocios\//);
     }

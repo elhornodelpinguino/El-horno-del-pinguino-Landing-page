@@ -21,11 +21,12 @@ describe("admin-driven templates", () => {
     expect(src).toMatch(/aria-label=/);
   });
 
-  it("FAQ keeps the accordion hooks the scripts depend on", () => {
+  it("FAQ is a native disclosure, so it opens without any script", () => {
     const src = read("src/components/FAQ.astro");
-    for (const hook of ["data-faq-root", 'data-faq-anim="item"', "faq-item", "faq-summary", "faq-content", "faq-answer", "group-open:rotate-180"]) {
-      expect(src).toContain(hook);
-    }
+    expect(src).toContain("data-faq-root");
+    expect(src).toMatch(/<details class="faq-item"/);
+    expect(src).toMatch(/<summary class="faq-summary">/);
+    expect(src).toContain('class="faq-answer"');
   });
 
   it("home page and the pages that use SITE load the admin content first", () => {

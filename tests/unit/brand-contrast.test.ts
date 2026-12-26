@@ -69,21 +69,62 @@ describe("brand contrast tokens", () => {
     }
   });
 
-  // The trust stats band is painted in the brand ink (#2d1a1a), not a magenta
-  // band. The light-surface ink scored 2.2:1 there, so its numerals must use
-  // the dark-surface ink instead.
-  it("paints the trust band numerals with the dark-surface ink", () => {
-    const trust = readFileSync(path.resolve(__dirname, "../../src/components/Trust.astro"), "utf8");
-
-    expect(trust).not.toMatch(/text-horno-orangeInk/);
-    expect(trust).toMatch(/text-horno-orangeOnDark/);
-    expect(contrastRatio(brand.orangeOnDark, brand.ink)).toBeGreaterThanOrEqual(AA_NORMAL);
-  });
-
   it("keeps the brand fill orange at its original value", () => {
     // Changing this would repaint buttons, borders and the penguin sprite.
     // The contrast fix is a text-only change by construction.
     expect(brand.orange).toBe("#f49d50");
+  });
+});
+
+// Home and /negocios paint flat scenes from the six colours in home.css. Every
+// text/ground pair they use is listed here with the bar it has to clear.
+describe("home and /negocios palette", () => {
+  const home = readFileSync(path.resolve(__dirname, "../../src/styles/home.css"), "utf8");
+  const palette = Object.fromEntries(
+    [...home.matchAll(/--(magenta|yellow|cobalt|aubergine|cream|pink):(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]),
+  );
+  /** Bagel Fat One headings and figures of 24px or more. */
+  const AA_LARGE = 3;
+
+  it("reads the six colours from home.css", () => {
+    expect(Object.keys(palette).sort()).toEqual(["aubergine", "cobalt", "cream", "magenta", "pink", "yellow"]);
+  });
+
+  it.each([
+    ["cream", "magenta", "flavour copy, banners, order sentence, proof band"],
+    ["cream", "cobalt", "flavour copy, donuts block, colegios, products"],
+    ["cream", "aubergine", "footer, sticky button, empresas, .btn on yellow"],
+    ["aubergine", "yellow", "main buttons, maracuyá, real photos, steps, clubes"],
+    ["aubergine", "cream", "catalogue, FAQ, how we work, select options"],
+    ["aubergine", "pink", "walnut cake, businesses band, empty state, cafeterías"],
+  ])("small text: %s on %s clears AA (%s)", (ink, ground) => {
+    expect(contrastRatio(palette[ink], palette[ground])).toBeGreaterThanOrEqual(AA_NORMAL);
+  });
+
+  it.each([
+    ["magenta", "yellow", "real photos, steps, volume and ¿CUÁNTAS? headings"],
+    ["magenta", "cream", "catalogue heading and prices"],
+    ["magenta", "pink", "También horneamos, businesses heading"],
+    ["yellow", "magenta", "banner titles, proof figures, order blanks"],
+    ["yellow", "cobalt", "hero accent line, products heading"],
+    ["cobalt", "cream", "FAQ heading, step numerals"],
+  ])("display text: %s on %s clears AA for large text (%s)", (ink, ground) => {
+    expect(contrastRatio(palette[ink], palette[ground])).toBeGreaterThanOrEqual(AA_LARGE);
+  });
+
+  // The flavour names inside the products lead are 18px bold on phones, under
+  // the 18.66px that counts as large text, so the 3:1 bar is not enough.
+  it("clears AA on the flavour names of the /negocios products lead", () => {
+    const business = readFileSync(path.resolve(__dirname, "../../src/styles/negocios.css"), "utf8");
+    const ground = business.match(/\.negocios-products\{background:var\(--(\w+)\)/)?.[1] ?? "";
+    const ink = business.match(/\.negocios-products strong\{[^}]*(?<![-\w])color:var\(--(\w+)\)/)?.[1] ?? "cream";
+    expect(contrastRatio(palette[ink], palette[ground]), `${ink} on ${ground}`).toBeGreaterThanOrEqual(AA_NORMAL);
+  });
+
+  it("paints order options with their own colours, not the browser's white popup", () => {
+    const rule = home.match(/\.order-blank option\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toMatch(/(?:^|;)color:var\(--aubergine\)/);
+    expect(rule).toMatch(/background:var\(--cream\)/);
   });
 });
 
