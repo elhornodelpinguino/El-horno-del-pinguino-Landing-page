@@ -30,7 +30,9 @@ export default defineConfig({
     // Static build: `ENABLE_E2E_FIXTURES` must be present at BUILD time
     // (getStaticPaths reads it), so the build step runs here, not just
     // preview. `npm run preview` then serves the resulting `dist/` output.
-    command: "npm run build && npm run preview",
+    // --ignore-lock keeps the preview in the foreground: Astro 7.5 sends it to
+    // the background when a coding agent runs it, and Playwright sees it exit.
+    command: "npm run build && npm run preview -- --ignore-lock",
     port: 4321,
     reuseExistingServer: !process.env.CI,
     // Explicit opt-in so `src/pages/e2e-fixtures/*` routes are emitted by
