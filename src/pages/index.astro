@@ -73,7 +73,10 @@ if (products.length > 0) {
   <StickyWhatsApp message={`¡Hola, ${SITE.name}! Vi su web y quiero pedir. ¿Me pasan sabores, tamaños y precios?`} context="consumer" until=".order" />
   <HomeFooter />
 
+  <button class="cue" type="button" data-track=".live .pin-spacer" data-more="Sigue" aria-label="Seguir bajando"><span><b>Desliza</b></span><i></i></button>
+
   <script>
     import "~/scripts/home.js";
+    import "~/scripts/scroll-cue.js";
   </script>
 </SceneLayout>
