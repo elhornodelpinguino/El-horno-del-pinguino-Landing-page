@@ -1,0 +1,25 @@
+/* The cue of scroll-cue.js, at the bottom centre: a dial with the word beside it. It should look like the client's own, not like a widget:
+     --cue-ground  the body, a colour or a glass (with --cue-glass:blur(..))    --cue-ink   the word
+     --cue-disc, --cue-arrow   the inner disc with its progress, and the arrow; without them, ink on ground
+     --cue-font, --cue-weight, --cue-size   the DISPLAY face of the page, not the one of its small texts; --cue-nudge centres a face that sits high or low
+     --cue-bottom  (24px, 92px on a phone, over a line of buttons) lifts it over a phone bar, a button or a line of text;
+                   .cue.first is the first screen, where the words usually reach lower. */
+.cue{--d:clamp(50px,4.6vw,66px);position:fixed;z-index:30;left:50%;bottom:calc(var(--cue-bottom,24px) + env(safe-area-inset-bottom,0px));display:flex;align-items:center;margin:0;padding:0;border:0;border-radius:99px;background:var(--cue-ground,#fff);-webkit-backdrop-filter:var(--cue-glass,none);backdrop-filter:var(--cue-glass,none);color:var(--cue-ink,#111);box-shadow:0 1px 2px rgb(0 0 0/.18),0 6px 14px rgb(0 0 0/.14),0 18px 40px rgb(0 0 0/.2);font:var(--cue-weight,var(--weight,400)) var(--cue-size,clamp(21px,2vw,29px))/1 var(--cue-font,var(--face,sans-serif));letter-spacing:.005em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;translate:-50% 0;transform:translateY(24px) scale(.7);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.5,0,.8,.4),opacity .3s,visibility 0s .4s}
+.cue.here{visibility:visible;opacity:1;transform:none;transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .4s,bottom .7s cubic-bezier(.6,0,.2,1)}
+.cue:focus-visible{outline:3px solid var(--cue-ink,#111);outline-offset:4px}
+/* The word opens out of the dial when they stop, and folds back when they go on */
+.cue span{display:grid;grid-template-columns:0fr;overflow:clip;visibility:hidden;transition:grid-template-columns .45s cubic-bezier(.6,0,.2,1),visibility 0s .45s}
+.cue.on span{grid-template-columns:1fr;visibility:visible;transition:grid-template-columns .8s cubic-bezier(.16,1,.3,1)}
+.cue b{min-width:0;overflow:clip;font-weight:inherit;line-height:1.5;opacity:0;transform:translateY(70%);transition:opacity .15s,transform .3s}
+.cue.on b{opacity:1;transform:translateY(var(--cue-nudge,0));transition:opacity .4s .12s,transform .7s .12s cubic-bezier(.16,1,.3,1)}
+.cue b::before{content:"";display:inline-block;width:1.05em}.cue b::after{content:"";display:inline-block;width:.4em}
+/* The dial: a fine line that closes with the story, around a disc with the arrow falling through it */
+.cue i{position:relative;flex:none;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(closest-side,var(--cue-disc,var(--cue-ink,#111)) calc(100% - 9px),transparent calc(100% - 8px))}
+.cue i::before{content:"";position:absolute;inset:3px;border-radius:50%;background:conic-gradient(var(--cue-disc,var(--cue-ink,#111)) calc(var(--p,0)*1turn),color-mix(in srgb,var(--cue-ink,#111) 16%,transparent) 0);mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.cue i::after{content:"";position:absolute;inset:9px;background:var(--cue-arrow,var(--cue-ground,#fff));mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5.5 13.5 12 20l6.5-6.5'/%3E%3C/svg%3E") 50% 50%/58% no-repeat}
+.cue.on{animation:cue-bob 2.4s .9s infinite}
+.cue.on i::after{animation:cue-fall 2.4s .9s infinite}
+@keyframes cue-bob{0%,70%,100%{transform:none;animation-timing-function:cubic-bezier(.4,0,.3,1)}22%{transform:translateY(-9px);animation-timing-function:cubic-bezier(.5,0,.3,1)}}
+@keyframes cue-fall{0%,18%{mask-position:50% 50%;animation-timing-function:cubic-bezier(.6,0,.9,.6)}36%{mask-position:50% 245%}36.1%{mask-position:50% -145%;animation-timing-function:cubic-bezier(.16,1,.3,1)}70%,100%{mask-position:50% 50%}}
+@media(max-width:699px){.cue{bottom:calc(var(--cue-bottom,92px) + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce),print{.cue{display:none}}
